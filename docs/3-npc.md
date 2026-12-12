@@ -20,30 +20,32 @@
 
 ## Appearance (to fill in from the photo)
 
-| Trait | Value |
-| --- | --- |
-| Height / build | _tbd_ |
-| Hair: style, length, colour | _tbd_ |
-| Facial hair | _tbd_ |
-| Glasses | _tbd_ |
-| Skin tone | _tbd_ |
-| Eye colour (if visible at this scale) | _tbd_ |
-| Typical clothes | _tbd_ |
-| Christmas outfit | a Christmas sweater (colour and pattern _tbd_); a coat, scarf and hat for the Prague walk |
-| Distinctive detail (watch, earring, …) | _tbd_ |
+| Trait                                  | Value                                                                                     |
+| -------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Height / build                         | _tbd_                                                                                     |
+| Hair: style, length, colour            | _tbd_                                                                                     |
+| Facial hair                            | _tbd_                                                                                     |
+| Glasses                                | _tbd_                                                                                     |
+| Skin tone                              | _tbd_                                                                                     |
+| Eye colour (if visible at this scale)  | _tbd_                                                                                     |
+| Typical clothes                        | _tbd_                                                                                     |
+| Christmas outfit                       | a Christmas sweater (colour and pattern _tbd_); a coat, scarf and hat for the Prague walk |
+| Distinctive detail (watch, earring, …) | _tbd_                                                                                     |
 
 ## Role per chapter
 
-| Chapter | NPC position | What the NPC does |
-| --- | --- | --- |
-| 1 Ráno | by the tree, holding the ornament box | greets her, hands ornaments, cheers when the star goes on |
-| 2 Odpoledne | walks beside her through Old Town | carries a lantern of their own; relights hers if it goes out; points at the tram |
-| 3 Večer | at the dining table | comments on the items, reacts to the apple star |
-| 4 Noc | sitting by the tree | hears the bell, hands her each gift, gives her the envelope last |
+| Chapter     | NPC position                          | What the NPC does                                                                |
+| ----------- | ------------------------------------- | -------------------------------------------------------------------------------- |
+| 1 Ráno      | by the tree, holding the ornament box | greets her, hands ornaments, cheers when the star goes on                        |
+| 2 Odpoledne | walks beside her through Old Town     | carries a lantern of their own; relights hers if it goes out; points at the tram |
+| 3 Večer     | at the dining table                   | comments on the items, reacts to the apple star                                  |
+| 4 Noc       | sitting by the tree                   | hears the bell, hands her each gift, gives her the envelope last                 |
 
 The full Czech lines are in `docs/2-scenario.md`.
 
 ## Notes for building
+
+- **Fallback:** if time runs short, the NPC has no 3D body and appears only as the avatar in the speech bubble (cut-line 1 in `docs/2-scenario.md`).
 
 - Keep the polycount low (about 3–5k triangles) and use vertex colours or one small texture.
 - Animate only what's visible: the NPC is mostly seen from the waist up.

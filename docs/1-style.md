@@ -54,7 +54,7 @@ The HUD follows the time of day through `data-time` on the game root: light fros
    - a dining table and a sideboard;
    - the tree in the corner;
    - a view of snowy roofs and a tram wire.
-2. **Prague Old Town walk**, short and linear, with 5 waypoints. It has:
+2. **Prague Old Town walk**, short and linear, with 5 waypoints (it can shrink to 3, see cut-line 4 in `docs/2-scenario.md`). It has:
    - Betlémská kaple (a simplified gabled facade);
    - a street with gas lamps;
    - a small square with Christmas stalls;
