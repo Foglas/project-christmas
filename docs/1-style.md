@@ -1,8 +1,8 @@
-# Style and tech (DRAFT)
+# Style and tech
 
 > **Define in this order:** step 1 is Look and mood plus Time of day; step 2 is Scenes; step 6 is Palette and HUD (fine-tune only, on the design pages).
 
-> **Status: DRAFT.** It is waiting for the author's review. The final visual source of truth will be the approved design artifact in `docs/design.md`.
+> **Status:** Look and mood, Palette, Time of day and HUD are **approved** (2026-12-12) through the style guide artifact in `docs/design.md`, which is the visual source of truth. Scenes, Camera, Polaroids, Audio, Tech and Assets are still **draft**: they are settled per feature.
 
 ## Look and mood
 
@@ -12,33 +12,37 @@
   - Slight fog outside.
   - Few shadow-casting lights.
   - Bake lighting where possible.
-- **Snow** falls in every exterior view and behind every window.
+- **Snow** falls in every exterior view and behind every window. Outside it falls in three layers (far, mid, near) and blows sideways in a gust; it also lies on roofs, sills, lamp tops and in drifts along the walls.
+- **Real scale, eye level.** The camera is at 1.6 m, verticals stay vertical, and buildings, rooms and lamps have real sizes (see "3D scale" in `docs/design.md`), so nothing looks like it is seen from 4 m up.
+- **First-person hands.** On the walk her arm (burgundy coat sleeve, cream knitted cuff, green mitten) holds the lantern in the lower right; the lantern swings in the wind and the flame flickers.
 
-## Palette (draft)
+## Palette
 
-| Token | Hex | Use |
-| --- | --- | --- |
-| `--night-blue` | `#1d2a44` | evening sky, windows at night |
-| `--dusk-violet` | `#4a3f6b` | late afternoon sky |
-| `--morning-pink` | `#f3d1c8` | morning light through the windows |
-| `--snow` | `#f4f6fb` | snow, paper |
-| `--candle-gold` | `#ffc46b` | lights, highlights, primary buttons |
-| `--berry-red` | `#b8323a` | ornaments, accents, bows |
-| `--pine-green` | `#2f5d46` | tree, garlands |
-| `--wood-warm` | `#8a5a3b` | parquet, furniture |
-| `--prague-ochre` | `#e3b55b` | facades |
-| `--prague-salmon` | `#e39a7f` | facades |
-| `--prague-mint` | `#a9cbb7` | facades |
-| `--ink` | `#2b2320` | text on paper |
+| Token             | Hex       | Use                                 |
+| ----------------- | --------- | ----------------------------------- |
+| `--night-blue`    | `#1d2a44` | evening sky, windows at night       |
+| `--dusk-violet`   | `#4a3f6b` | late afternoon sky                  |
+| `--morning-pink`  | `#f3d1c8` | morning light through the windows   |
+| `--snow`          | `#f4f6fb` | snow, paper                         |
+| `--candle-gold`   | `#ffc46b` | lights, highlights, primary buttons |
+| `--berry-red`     | `#b8323a` | ornaments, accents, bows            |
+| `--pine-green`    | `#2f5d46` | tree, garlands                      |
+| `--wood-warm`     | `#8a5a3b` | parquet, furniture                  |
+| `--prague-ochre`  | `#e3b55b` | facades                             |
+| `--prague-salmon` | `#e39a7f` | facades                             |
+| `--prague-mint`   | `#a9cbb7` | facades                             |
+| `--ink`           | `#2b2320` | text on paper                       |
 
 ## Time of day (one scene, changing light)
 
-| Part | Light | Outside |
-| --- | --- | --- |
-| Ráno | soft pink-white sun through the windows, low intensity | snowy roofs, pale sky |
-| Odpoledne | Old Town street at dusk, gas lamps switching on | violet sky, falling snow |
-| Večer | warm interior, candle and lamp, tree lit | dark-blue windows, city lights |
-| Noc | only tree lights and candle, deep shadows | snow, distant lights |
+| Part      | Light                                                  | Outside                        |
+| --------- | ------------------------------------------------------ | ------------------------------ |
+| Ráno      | soft pink-white sun through the windows, low intensity | snowy roofs, pale sky          |
+| Odpoledne | Old Town street at dusk, gas lamps switching on        | violet sky, falling snow       |
+| Večer     | warm interior, candle and lamp, tree lit               | dark-blue windows, city lights |
+| Noc       | only tree lights and candle, deep shadows              | snow, distant lights           |
+
+The HUD follows the time of day through `data-time` on the game root: light frosted glass in the morning, dusk-violet glass in the afternoon, dark-blue glass in the evening, near-black glass with gold text at night. Exact values are in `docs/design.md`.
 
 ## Scenes
 
@@ -75,9 +79,9 @@
 - **Bottom:** the NPC speech bubble (with the name and a small avatar), hint chips and a context button (`Chránit plamen`, the camera).
 - **Checklist** while setting the table, and **flame lives** in chapter 2.
 - **Fonts:**
-  - a rounded sans for the UI (e.g. *Nunito*);
-  - a handwriting font for the letter and the polaroid captions (e.g. *Caveat*).
-  - Both need full Czech diacritics.
+  - a rounded sans for the UI: _Nunito_;
+  - a handwriting font for the letter and the polaroid captions: _Caveat_.
+  - Both are self-hosted (`@fontsource`, latin + latin-ext), so Czech diacritics always render and no font CDN is called.
 
 ## Polaroids and album
 
@@ -105,11 +109,11 @@
 
 ## Asset sources (CC0 / free; verify each licence before use)
 
-| Source | What | Licence |
-| --- | --- | --- |
-| Kenney (kenney.nl): Furniture Kit, Holiday Kit, City kits | furniture, tree, gifts, street props | CC0 |
-| Quaternius (quaternius.com): Ultimate Modular characters, Christmas pack, buildings | NPC base, props, houses | CC0 |
-| Poly Pizza (poly.pizza) | individual extra props | check per model (CC0 / CC-BY) |
-| Google Fonts: Nunito, Caveat | UI and handwriting fonts | OFL |
+| Source                                                                              | What                                 | Licence                       |
+| ----------------------------------------------------------------------------------- | ------------------------------------ | ----------------------------- |
+| Kenney (kenney.nl): Furniture Kit, Holiday Kit, City kits                           | furniture, tree, gifts, street props | CC0                           |
+| Quaternius (quaternius.com): Ultimate Modular characters, Christmas pack, buildings | NPC base, props, houses              | CC0                           |
+| Poly Pizza (poly.pizza)                                                             | individual extra props               | check per model (CC0 / CC-BY) |
+| Google Fonts: Nunito, Caveat                                                        | UI and handwriting fonts             | OFL                           |
 
 Downloads may need these domains allowed in the sandbox network policy. I'll ask when it's needed.

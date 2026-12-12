@@ -1,0 +1,141 @@
+// Design tokens: mirror of the "Tokens" section in docs/design.md
+// (approved artifact 575b84fc-12f1-4343-9ddb-98c387a53680, version 1797111725-36f3).
+// Components use these custom properties, never raw values.
+
+:root {
+  // Palette
+  --night-blue: #1d2a44;
+  --dusk-violet: #4a3f6b;
+  --morning-pink: #f3d1c8;
+  --snow: #f4f6fb;
+  --candle-gold: #ffc46b;
+  --berry-red: #b8323a;
+  --pine-green: #2f5d46;
+  --wood-warm: #8a5a3b;
+  --prague-ochre: #e3b55b;
+  --prague-salmon: #e39a7f;
+  --prague-mint: #a9cbb7;
+  --ink: #2b2320;
+
+  // Semantic
+  --surface: var(--snow);
+  --text: var(--ink);
+  --text-on-dark: var(--snow);
+  --text-muted: #c9cfdd; // on dark
+  --text-muted-on-light: #5b514c;
+  --accent: var(--candle-gold);
+  --accent-pressed: #e8a94d;
+  --danger-soft: var(--berry-red);
+  --focus-color: #ffc46b;
+  --focus-color-on-light: #b8323a;
+  --focus-width: 3px;
+  --focus-offset: 2px;
+  --glow: 0 0 24px rgba(255, 196, 107, 0.55);
+  --shadow-card: 0 8px 24px rgba(10, 14, 26, 0.35);
+  --paper-letter: #fbf6ea;
+  --paper-polaroid: #fbfaf6;
+
+  // Type
+  --font-ui:
+    'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-hand: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
+
+  --fs-display: 36px;
+  --lh-display: 42px;
+  --fw-display: 800;
+  --fs-title: 24px;
+  --lh-title: 30px;
+  --fw-title: 800;
+  --fs-body: 17px;
+  --lh-body: 24px;
+  --fw-body: 600;
+  --fs-small: 14px;
+  --lh-small: 20px;
+  --fw-small: 600; // 700 for emphasis
+  --fw-small-strong: 700;
+  --fs-label: 13px;
+  --lh-label: 18px;
+  --fw-label: 800;
+  --fs-hand-lg: 34px;
+  --lh-hand-lg: 38px;
+  --fw-hand-lg: 700;
+  --fs-hand: 24px; // design range 24–26 px
+  --lh-hand: 34px;
+  --fw-hand: 500;
+
+  // Spacing (4pt grid)
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --screen-edge: var(--space-4);
+
+  // Radius
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --radius-polaroid: 2px;
+
+  // Size
+  --tap-min: 44px;
+
+  // Motion: duration + easing, usable directly in `transition` / `animation` shorthands.
+  --t-tap: 120ms ease-out;
+  --t-ui: 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-glide: 1200ms ease-in-out; // camera moves
+  --t-flash-in: 80ms ease-out;
+  --t-flash-out: 420ms ease-in;
+  --t-pulse: 1200ms ease-in-out infinite;
+}
+
+// Time of day: set `data-time` on the game root. No attribute = vecer.
+// --hud-ring is an inset box-shadow; a transparent ring keeps box-shadow lists valid.
+:root,
+[data-time='vecer'] {
+  --surface-glass: rgba(29, 42, 68, 0.72);
+  --hud-text: var(--snow);
+  --hud-muted: #c9cfdd;
+  --hud-ring: inset 0 0 0 1px rgba(244, 246, 251, 0.18);
+}
+
+[data-time='rano'] {
+  --surface-glass: rgba(244, 246, 251, 0.72);
+  --hud-text: var(--ink);
+  --hud-muted: #5b514c;
+  --hud-ring: inset 0 0 0 1px transparent;
+  // Light frosted HUD: a gold ring would be ~1.5:1 on it, so focus turns berry red.
+  --focus-color: var(--focus-color-on-light);
+}
+
+[data-time='odpoledne'] {
+  --surface-glass: rgba(74, 63, 107, 0.72);
+  --hud-text: var(--snow);
+  --hud-muted: #d6d0e6;
+  --hud-ring: inset 0 0 0 1px transparent;
+}
+
+[data-time='noc'] {
+  --surface-glass: rgba(13, 19, 34, 0.78);
+  --hud-text: #ffe3b3;
+  --hud-muted: #b9a98a;
+  --hud-ring: inset 0 0 0 1px rgba(255, 196, 107, 0.3);
+}
+
+// Reduced motion (per the design's motion table):
+// - --t-tap stays (tiny press feedback, no travel).
+// - --t-ui stays as a duration; components animate opacity only (fade, no slide/scale).
+// - --t-glide becomes a 150ms fade: camera moves cut, the scene cross-fades.
+// - --t-flash-*: no flash burst; components show a ~30% brighten, so in/out are short.
+// - --t-pulse runs once in 1ms (effectively static); components show a static dashed gold outline.
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-glide: 150ms ease-out;
+    --t-flash-in: 1ms linear;
+    --t-flash-out: 150ms ease-out;
+    --t-pulse: 1ms linear 1;
+  }
+}

@@ -1,1 +1,95 @@
-/* You can add global styles to this file, and also import other style files */
+@use 'styles/fonts';
+@use 'styles/tokens';
+
+// Minimal modern reset
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body {
+  height: 100%;
+  min-height: 100dvh;
+}
+
+body {
+  background: var(--night-blue);
+  color: var(--text-on-dark);
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: var(--fw-body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img,
+picture,
+svg,
+canvas,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+// Focus ring from tokens; keyboard only.
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: var(--focus-offset);
+}
+
+// Utilities
+.tap-target {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+}
+
+// Screen edge padding plus the notch / home-indicator safe area.
+.safe-area {
+  padding-top: calc(var(--screen-edge) + env(safe-area-inset-top, 0px));
+  padding-right: calc(var(--screen-edge) + env(safe-area-inset-right, 0px));
+  padding-bottom: calc(var(--screen-edge) + env(safe-area-inset-bottom, 0px));
+  padding-left: calc(var(--screen-edge) + env(safe-area-inset-left, 0px));
+}
+
+// Reduced motion safety net: stops every animation and transition.
+// Elements that implement the design's reduced-motion variant themselves
+// (short fades via the --t-* tokens) opt out with the `.motion-fade` class.
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *:not(.motion-fade),
+  *:not(.motion-fade)::before,
+  *:not(.motion-fade)::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
