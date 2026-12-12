@@ -1,0 +1,47 @@
+# syntax=docker/sandbox-kit:3
+# Local sbx kit for the christmas-gift sandbox (kit spec v3, mixin).
+# Loaded by ../sbxenv.yaml via `kits: [./sandbox]`; rules are applied at sandbox create.
+# Spec: https://github.com/docker/sandbox-kit-spec
+schemaVersion: "3"
+kind: mixin
+displayName: christmas-gift sandbox config
+description: Proxy/network policy for the christmas-gift sandbox
+
+capabilities:
+  # Proxy: with the deny-all preset, only these hosts are reachable from the sandbox.
+  # Patterns: exact host, host:port, *.example.com (one label). Deny wins over allow.
+  # `install` is open only while install hooks run; `runtime` is the agent's steady state.
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          # GitHub
+          - github.com
+          - api.github.com
+          - codeload.github.com
+          - raw.githubusercontent.com
+          - objects.githubusercontent.com
+          # Anthropic / Claude
+          - api.anthropic.com
+          - claude.ai
+          - console.anthropic.com
+          - platform.claude.com
+          # npm
+          - registry.npmjs.org
+          # Gradle / Maven
+          - services.gradle.org
+          - downloads.gradle.org
+          - plugins.gradle.org
+          - plugins-artifacts.gradle.org
+          - repo.maven.apache.org
+          - repo1.maven.org
+          # Docker Hub (Testcontainers images)
+          - registry-1.docker.io
+          - auth.docker.io
+          - production.cloudflare.docker.com
+          - production.cloudfront.docker.com
+        deny: []
+
+# Credentials: the GitHub token is not stored here. Set it once on the host with
+# `sbx secret set github` (macOS keychain); the proxy injects it, and inside the
+# sandbox GH_TOKEN/GITHUB_TOKEN is only a placeholder.
