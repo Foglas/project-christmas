@@ -6,7 +6,7 @@ A small web game given as a Christmas present to a photographer on **24 Dec 2026
 
 - **Mood:** Christmas and cosy: falling snow, warm fairy lights, a winter evening. Use photography motifs too (camera, film strip, polaroids, viewfinder, flash).
 - **Reward:** the game ends on a reward screen that reveals a link to her new photography website. Keep the URL in **one config constant** (`src/app/shared/config.ts`, `REWARD_URL`). It is a placeholder until the real URL is known. Never hardcode it anywhere else.
-- **Scenario:** `docs/scenario.md` holds the story, levels and puzzles. Do not invent story, levels or text beyond it. If something is missing, ask.
+- **Scenario:** `docs/2-scenario.md` holds the story, levels and puzzles. Do not invent story, levels or text beyond it. If something is missing, ask.
 - **Design:** the visual source of truth is the design artifact(s) listed in `docs/design.md`.
 
 ## Workflow

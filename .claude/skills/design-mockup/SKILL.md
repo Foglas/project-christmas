@@ -11,7 +11,7 @@ This skill creates or updates a claude.ai artifact that shows how the planned sc
 
 1. **Gather context.** Read:
    - `CLAUDE.md`, for the mood, phone-first rules and Czech text;
-   - `docs/scenario.md`, if it exists;
+   - `docs/2-scenario.md`, if it exists;
    - `docs/design.md`, for existing artifacts and tokens;
    - the plan agreed in this conversation.
 

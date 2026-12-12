@@ -15,7 +15,7 @@ Review `git diff main...HEAD` plus any uncommitted changes (`git diff HEAD`). Re
 
 ## Inputs
 
-1. Read `CLAUDE.md`, `docs/scenario.md`, and `docs/design.md`.
+1. Read `CLAUDE.md`, `docs/2-scenario.md`, and `docs/design.md`.
 2. For each feature the diff touches, open its artifact with `read_artifact` (slug from `docs/design.md`).
    - If no design entry exists, or the artifact can't be read, say so in the report and review against the **Tokens** section and `CLAUDE.md`.
 

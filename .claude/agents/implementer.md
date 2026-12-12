@@ -9,7 +9,7 @@ You implement one scoped feature of the Christmas gift game (Angular 22).
 ## Before writing code
 
 1. Read `CLAUDE.md`. Its conventions are mandatory.
-2. Read `docs/scenario.md` for the story, levels and Czech text of the feature.
+2. Read `docs/2-scenario.md` for the story, levels and Czech text of the feature.
 3. Read `docs/design.md` and find the feature's row. It must have status `approved`. If it doesn't, stop and report back.
 4. Open the artifact with `read_artifact` (by slug) and study the layout, tokens, copy and screen flow.
    - If the artifact can't be read, use the **Tokens** section of `docs/design.md` and say so in your report.
