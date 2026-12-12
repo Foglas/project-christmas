@@ -3,12 +3,104 @@
 This file indexes the design artifacts, which are the visual source of truth for the game. The `/design-mockup` skill maintains it.
 Only rows with status `approved` may be implemented.
 
-| Feature | Artifact URL | Slug | Version | Date | Status | Summary |
-| ------- | ------------ | ---- | ------- | ---- | ------ | ------- |
+| Feature                                              | Artifact URL                                      | Slug                                 | Version         | Date       | Status   | Summary                                                                                                                               |
+| ---------------------------------------------------- | ------------------------------------------------- | ------------------------------------ | --------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Style guide (tokens, components, HUD, intro, letter) | https://claude.ai/artifact/BnfQ3m7EVVgK3HJEtkXFRR | 575b84fc-12f1-4343-9ddb-98c387a53680 | 1797111725-36f3 | 2026-12-12 | approved | Style guide canvas: tokens, time-of-day HUD tints, components with states, 7 phone screens, desktop HUD, motion/reduced-motion table. |
 
 ## Tokens
 
 Copied from the latest approved artifact, so agents without artifact access still have them.
 Mirror them in `src/styles/_tokens.scss`.
 
-_No tokens yet: run `/design-mockup` after the scenario is agreed._
+### Palette
+
+| Token             | Value     | Use                                               |
+| ----------------- | --------- | ------------------------------------------------- |
+| `--night-blue`    | `#1d2a44` | evening sky, dark backgrounds                     |
+| `--dusk-violet`   | `#4a3f6b` | late afternoon sky                                |
+| `--morning-pink`  | `#f3d1c8` | morning light                                     |
+| `--snow`          | `#f4f6fb` | snow, paper, cards                                |
+| `--candle-gold`   | `#ffc46b` | lights, primary buttons, active state             |
+| `--berry-red`     | `#b8323a` | ornaments, accents, NPC name, destructive confirm |
+| `--pine-green`    | `#2f5d46` | tree, done checks                                 |
+| `--wood-warm`     | `#8a5a3b` | parquet, window frames                            |
+| `--prague-ochre`  | `#e3b55b` | facades                                           |
+| `--prague-salmon` | `#e39a7f` | facades                                           |
+| `--prague-mint`   | `#a9cbb7` | facades                                           |
+| `--ink`           | `#2b2320` | text on paper / light glass                       |
+
+### Semantic
+
+| Token              | Value                                                 |
+| ------------------ | ----------------------------------------------------- |
+| `--surface`        | `var(--snow)`                                         |
+| `--surface-glass`  | per time of day (below)                               |
+| `--text`           | `var(--ink)`                                          |
+| `--text-on-dark`   | `var(--snow)`                                         |
+| `--text-muted`     | `#c9cfdd` on dark, `#5b514c` on light                 |
+| `--accent`         | `var(--candle-gold)`                                  |
+| `--accent-pressed` | `#e8a94d`                                             |
+| `--danger-soft`    | `var(--berry-red)`                                    |
+| `--focus`          | `3px solid #ffc46b`, offset 2px (on light: `#b8323a`) |
+| `--glow`           | `0 0 24px rgba(255,196,107,.55)`                      |
+| `--shadow-card`    | `0 8px 24px rgba(10,14,26,.35)`                       |
+| `--paper`          | `#fbf6ea` (letter), `#fbfaf6` (polaroid)              |
+
+### Time of day (`data-time` on the game root)
+
+| `data-time` | `--surface-glass`                                        | HUD text  | Muted     |
+| ----------- | -------------------------------------------------------- | --------- | --------- |
+| `rano`      | `rgba(244,246,251,.72)`                                  | `--ink`   | `#5b514c` |
+| `odpoledne` | `rgba(74,63,107,.72)`                                    | `--snow`  | `#d6d0e6` |
+| `vecer`     | `rgba(29,42,68,.72)` + 1px inset `rgba(244,246,251,.18)` | `--snow`  | `#c9cfdd` |
+| `noc`       | `rgba(13,19,34,.78)` + 1px inset `rgba(255,196,107,.3)`  | `#ffe3b3` | `#b9a98a` |
+
+### Type (Nunito UI, Caveat handwriting, both latin-ext)
+
+| Token          | Font   | Size / line | Weight  |
+| -------------- | ------ | ----------- | ------- |
+| `--fs-display` | Nunito | 36 / 42     | 800     |
+| `--fs-title`   | Nunito | 24 / 30     | 800     |
+| `--fs-body`    | Nunito | 17 / 24     | 600     |
+| `--fs-small`   | Nunito | 14 / 20     | 600–700 |
+| `--fs-label`   | Nunito | 13 / 18     | 800     |
+| `--fs-hand-lg` | Caveat | 34 / 38     | 700     |
+| `--fs-hand`    | Caveat | 24–26 / 34  | 500     |
+
+### Spacing, radius, size
+
+- Spacing (4pt): `--space-1..7` = 4, 8, 12, 16, 24, 32, 48 px. Screen edge 16 px plus safe-area.
+- Radius: `--radius-sm` 6, `--radius-md` 12, `--radius-lg` 20, `--radius-pill` 999. Polaroid 2.
+- Tap target ≥ 44 px; primary button height 52–56 px; `Chránit plamen` 56–60 px.
+
+### Motion
+
+| Token       | Value                          | Reduced motion              |
+| ----------- | ------------------------------ | --------------------------- |
+| `--t-tap`   | 120ms ease-out                 | same                        |
+| `--t-ui`    | 240ms cubic-bezier(.2,.8,.2,1) | fade only                   |
+| `--t-glide` | 1200ms ease-in-out (camera)    | cut / 150ms fade            |
+| `--t-flash` | 80ms in, 420ms out             | 30% brighten                |
+| `--t-pulse` | 1200ms infinite                | dashed gold outline, static |
+
+Easings chosen in code: flash in `ease-out`, flash out `ease-in`, pulse `ease-in-out`.
+Under reduced motion a global rule stops all transitions and animations; an element that implements its own reduced-motion fade (the table above) opts out with the `.motion-fade` class.
+Focus ring: gold on dark surfaces, berry red (`--focus-color-on-light`) on light ones; `data-time="rano"` switches it automatically, paper surfaces (letter, polaroid) must set it themselves.
+
+### 3D scale (walk scene, from the mockup)
+
+- Camera eye height 1.6 m, looking straight along the street; horizon at about half the screen height.
+- Street about 9 m wide: facades at ±4.5 m, sidewalk 1.1 m, snowy curb at ±3.4 m.
+- Houses 12–17 m tall (3–4 floors, floor pitch 3.5 m), so near rooftops leave the frame.
+- Gas lamps on posts 3.6 m tall, 0.3 m in from the curb, about every 8–15 m on alternating sides.
+- First-person arm and lantern sit in the lower right; the lantern swings around its handle in the wind.
+
+### 3D scale (flat, from the mockup)
+
+- Same camera: eye 1.6 m, verticals kept vertical (horizon around half the screen).
+- Living room about 6 m wide and 6 m deep, ceiling 3.4 m with a stucco rosette and a cornice; herringbone parquet in 0.5 m strips.
+- Two tall box windows on the back wall (sill at 0.85 m, top at 3.0 m, 0.38 m deep, inner and outer sash).
+- Tree in the back-right corner, about 2.6 m to the star top, in a red stand.
+- Ráno: camera turned about 14° towards the tree, morning light falls from the windows onto the floor.
+- Večer: camera straight at the dining table (1.7 × 1.1 m, white cloth), sideboard between the windows, lamp lit.
+- Noc: camera turned about 16° towards the tree; only the tree lights glow; gifts under the tree.
