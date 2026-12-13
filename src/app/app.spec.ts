@@ -1,25 +1,294 @@
-import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { App } from './app';
+import { GameStateService, PLACEHOLDER_POLAROID, SAVE_KEY } from './game/game-state.service';
+import { ALBUM_PHOTO_MS } from './reward/album/album';
+import { LOADING_MS } from './scenes/loading/loading';
+import { TITLE_CARD_MS } from './shared/hud/title-card';
+import { REWARD_URL } from './shared/config';
+import { TEXTS } from './shared/texts';
+
+let fixture: ComponentFixture<App>;
+
+function host(): HTMLElement {
+  return fixture.nativeElement as HTMLElement;
+}
+
+function render(): void {
+  fixture.detectChanges();
+}
+
+function advance(ms: number): void {
+  vi.advanceTimersByTime(ms);
+  render();
+}
+
+function text(): string {
+  return host().textContent ?? '';
+}
+
+/** The button (or link) whose text or aria-label is exactly `label`. */
+function control(label: string): HTMLElement {
+  const all = [...host().querySelectorAll<HTMLElement>('button, a')];
+  const found = all.find(
+    (el) => el.textContent?.trim() === label || el.getAttribute('aria-label') === label,
+  );
+  if (!found) throw new Error(`No control "${label}"`);
+  return found;
+}
+
+function click(label: string): void {
+  control(label).click();
+  render();
+}
+
+function create(): void {
+  TestBed.resetTestingModule();
+  TestBed.configureTestingModule({ imports: [App] });
+  fixture = TestBed.createComponent(App);
+  render();
+}
+
+function save(data: Record<string, unknown>): void {
+  localStorage.setItem(
+    SAVE_KEY,
+    JSON.stringify({ v: 1, polaroids: [], giftsOpened: 0, letterUnlocked: false, ...data }),
+  );
+}
+
+function withWebGL(): void {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    getExtension: () => null,
+  } as never);
+}
+
+/** Loading screen, then the chapter's title card (if any). */
+function enterChapter(titleCard = true): void {
+  advance(LOADING_MS);
+  if (titleCard) advance(TITLE_CARD_MS);
+}
 
 describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-      providers: [provideRouter([])],
-    }).compileComponents();
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers();
   });
 
-  it('creates the app', () => {
-    const fixture = TestBed.createComponent(App);
-    expect(fixture.componentInstance).toBeTruthy();
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
-  it('renders only a router outlet', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('router-outlet')).not.toBeNull();
-    expect(host.children.length).toBe(1);
+  it('opens on the intro for a new player', () => {
+    create();
+    expect(host().querySelector('app-intro')).not.toBeNull();
+    expect(text()).toContain(TEXTS.intro.subtitle);
+    expect(text()).not.toContain(TEXTS.intro.readLetter);
+  });
+
+  describe('with WebGL', () => {
+    beforeEach(withWebGL);
+
+    it('plays intro -> 4 chapter stubs -> album -> letter', () => {
+      create();
+      click(TEXTS.intro.start);
+      expect(host().querySelector('app-loading')).not.toBeNull();
+      expect(text()).toContain(TEXTS.intro.loading);
+
+      advance(LOADING_MS);
+      expect(host().querySelector('app-title-card')).not.toBeNull();
+      expect(host().getAttribute('data-time')).toBe('rano');
+      advance(TITLE_CARD_MS);
+      expect(host().querySelector('app-title-card')).toBeNull();
+      expect(text()).toContain(TEXTS.ch1.title);
+      expect(document.activeElement?.getAttribute('aria-label')).toBe(TEXTS.hud.camera);
+
+      click(TEXTS.hud.camera);
+      expect(host().querySelector('app-polaroid')?.textContent).toContain(
+        TEXTS.ch1.polaroidCaption,
+      );
+      click(TEXTS.dev.finish); // ch1 -> ch2
+      advance(TITLE_CARD_MS);
+      expect(host().getAttribute('data-time')).toBe('odpoledne');
+      click(TEXTS.dev.finish); // ch2 -> 3a
+      advance(TITLE_CARD_MS);
+      expect(text()).toContain(TEXTS.ch3a.instruction);
+      expect(document.activeElement?.textContent?.trim()).toBe(TEXTS.dev.finish); // no camera
+      click(TEXTS.dev.finish); // 3a -> 3b, no title card
+      expect(host().querySelector('app-title-card')).toBeNull();
+      expect(document.activeElement?.getAttribute('aria-label')).toBe(TEXTS.hud.camera);
+      expect(text()).toContain(TEXTS.ch3b.polaroidPrompt);
+      click(TEXTS.dev.finish); // 3b -> ch4
+      advance(TITLE_CARD_MS);
+      expect(host().getAttribute('data-time')).toBe('noc');
+      expect(TestBed.inject(GameStateService).polaroids()[3]).toBe(PLACEHOLDER_POLAROID);
+      click(TEXTS.dev.finish); // gifts -> album
+
+      expect(host().querySelector('app-album')).not.toBeNull();
+      expect(text()).toContain(TEXTS.album.title);
+      expect(host().querySelector('.dots')?.getAttribute('aria-label')).toBe(
+        TEXTS.album.progress(1, 4),
+      );
+      click(TEXTS.album.next); // skip
+      expect(host().querySelector('.dots')?.getAttribute('aria-label')).toBe(
+        TEXTS.album.progress(2, 4),
+      );
+      advance(ALBUM_PHOTO_MS);
+      advance(ALBUM_PHOTO_MS);
+      expect(host().querySelector('.dots')?.getAttribute('aria-label')).toBe(
+        TEXTS.album.progress(4, 4),
+      );
+      advance(ALBUM_PHOTO_MS);
+
+      expect(host().querySelector('app-letter')).not.toBeNull();
+      expect(text()).toContain(TEXTS.letter.greeting);
+      const link = control(TEXTS.letter.openWebsite) as HTMLAnchorElement;
+      expect(document.activeElement).toBe(link);
+      expect(link.getAttribute('href')).toBe(REWARD_URL);
+      expect(link.target).toBe('_blank');
+      expect(link.rel).toContain('noopener');
+    });
+
+    it('resumes a refresh at the start of the saved chapter', () => {
+      save({ chapter: 'ch2' });
+      create();
+      expect(host().querySelector('app-loading')).not.toBeNull();
+      enterChapter();
+      expect(text()).toContain(TEXTS.ch2.title);
+      expect(text()).toContain(TEXTS.ch2.polaroidPrompt);
+    });
+
+    it('resumes at the apple once 3a is done', () => {
+      save({ chapter: 'ch3b' });
+      create();
+      enterChapter(false);
+      expect(text()).toContain(TEXTS.ch3b.polaroidPrompt);
+    });
+
+    it('resumes the album at its first photo', () => {
+      save({ chapter: 'album', giftsOpened: 3 });
+      create();
+      expect(host().querySelector('app-album')).not.toBeNull();
+    });
+
+    describe('menu', () => {
+      beforeEach(() => {
+        save({ chapter: 'ch2', letterUnlocked: true });
+        create();
+        enterChapter();
+      });
+
+      it('toggles the sound and keeps the menu open', () => {
+        click(TEXTS.hud.menu);
+        const sound = control(TEXTS.hud.soundOn);
+        expect(sound.getAttribute('aria-checked')).toBe('true');
+        click(TEXTS.hud.soundOn);
+        expect(control(TEXTS.hud.soundOff).getAttribute('aria-checked')).toBe('false');
+        expect(TestBed.inject(GameStateService).muted()).toBe(true);
+      });
+
+      it('closes on Escape', () => {
+        click(TEXTS.hud.menu);
+        expect(host().querySelector('#game-menu')).not.toBeNull();
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        render();
+        expect(host().querySelector('#game-menu')).toBeNull();
+      });
+
+      it('asks before the full wipe, and "Ne" keeps the progress', () => {
+        click(TEXTS.hud.menu);
+        click(TEXTS.hud.restart);
+        const dialog = host().querySelector('[role="alertdialog"]');
+        expect(dialog?.textContent).toContain(TEXTS.hud.restartConfirm);
+        expect(document.activeElement?.textContent?.trim()).toBe(TEXTS.hud.no);
+        click(TEXTS.hud.no);
+        expect(host().querySelector('[role="alertdialog"]')).toBeNull();
+        expect(text()).toContain(TEXTS.ch2.title);
+      });
+
+      it('closes the dialog on Escape and traps Tab inside it', () => {
+        click(TEXTS.hud.menu);
+        click(TEXTS.hud.restart);
+        const dialog = host().querySelector('[role="alertdialog"]')!;
+        dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+        expect(document.activeElement?.textContent?.trim()).toBe(TEXTS.hud.yes);
+        dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+        expect(document.activeElement?.textContent?.trim()).toBe(TEXTS.hud.no);
+        dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        render();
+        expect(host().querySelector('[role="alertdialog"]')).toBeNull();
+        expect(text()).toContain(TEXTS.ch2.title);
+      });
+
+      it('"Ano" wipes everything, the letter included', () => {
+        click(TEXTS.hud.menu);
+        click(TEXTS.hud.restart);
+        click(TEXTS.hud.yes);
+        expect(host().querySelector('app-intro')).not.toBeNull();
+        expect(text()).not.toContain(TEXTS.intro.readLetter);
+        expect(localStorage.getItem(SAVE_KEY)).toBeNull();
+        expect(document.activeElement?.textContent?.trim()).toBe(TEXTS.intro.start);
+      });
+    });
+  });
+
+  describe('without WebGL', () => {
+    it('shows the fallback instead of loading, and it opens the letter', () => {
+      create();
+      click(TEXTS.intro.start);
+      expect(host().querySelector('app-loading')).toBeNull();
+      expect(text()).toContain(TEXTS.intro.no3d);
+      click(TEXTS.intro.openLetter);
+      expect(host().querySelector('app-letter')).not.toBeNull();
+      expect(TestBed.inject(GameStateService).letterUnlocked()).toBe(true);
+    });
+
+    it('a refreshed chapter also lands on the fallback', () => {
+      save({ chapter: 'ch3a' });
+      create();
+      expect(text()).toContain(TEXTS.intro.no3d);
+    });
+  });
+
+  describe('after the letter', () => {
+    beforeEach(() => save({ chapter: 'letter', letterUnlocked: true }));
+
+    it('opens straight to the letter', () => {
+      create();
+      expect(host().querySelector('app-letter')).not.toBeNull();
+    });
+
+    it('"Projít den znovu" goes to the intro, which offers "Přečíst dopis"', () => {
+      create();
+      click(TEXTS.letter.replay);
+      expect(host().querySelector('app-intro')).not.toBeNull();
+      click(TEXTS.intro.readLetter);
+      expect(host().querySelector('app-letter')).not.toBeNull();
+    });
+  });
+
+  it('toggles mute from the intro button', () => {
+    create();
+    click(TEXTS.hud.mute);
+    expect(control(TEXTS.hud.unmute).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it.each([
+    ['album', 'app-album'],
+    ['letter', 'app-letter'],
+    ['ch1', 'app-fallback'], // no WebGL in jsdom
+  ])('offers the mute toggle on the %s screen', (chapter, selector) => {
+    save({ chapter, letterUnlocked: chapter === 'letter' });
+    create();
+    expect(host().querySelector(selector)).not.toBeNull();
+    click(TEXTS.hud.mute);
+    expect(TestBed.inject(GameStateService).muted()).toBe(true);
+    expect(host().querySelector(selector)).not.toBeNull(); // the album did not skip
+    expect(control(TEXTS.hud.unmute).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('focuses the fallback button', () => {
+    save({ chapter: 'ch2' });
+    create();
+    expect(document.activeElement?.textContent?.trim()).toBe(TEXTS.intro.openLetter);
   });
 });

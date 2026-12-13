@@ -1,0 +1,31 @@
+<app-snow mode="fall" />
+<svg class="roofs" viewBox="0 0 390 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path
+    class="roof"
+    d="M0 120 40 90 80 120V220H0z M90 130V70l12-40 12 40v60z M124 130V70l12-40 12 40v60z M160 110h70v110h-70z M240 100 290 60 340 100V220H240z M345 120 390 96V220h-45z"
+  />
+  <path class="snowline" d="M0 120 40 90 80 120 M240 100 290 60 340 100" />
+  <rect class="window" x="176" y="130" width="10" height="14" />
+  <rect class="window" x="204" y="150" width="10" height="14" />
+  <rect class="window" x="270" y="130" width="10" height="14" />
+</svg>
+<div class="frost" aria-hidden="true"></div>
+<div class="sill" aria-hidden="true"></div>
+
+<app-mute-button />
+
+<div class="head">
+  <svg class="flake" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5" />
+  </svg>
+  <h1>{{ t.title }}</h1>
+  <p>{{ t.subtitle }}</p>
+</div>
+
+<div class="foot">
+  <button appAutofocus type="button" class="start" (click)="start.emit()">{{ t.start }}</button>
+  @if (state.letterUnlocked()) {
+    <button type="button" class="letter" (click)="state.openLetter()">{{ t.readLetter }}</button>
+  }
+  <p class="tip">{{ t.tip }}</p>
+</div>

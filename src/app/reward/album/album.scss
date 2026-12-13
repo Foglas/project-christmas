@@ -1,0 +1,189 @@
+@use '../../../styles/mixins';
+
+:host {
+  @include mixins.screen;
+  background: var(--scene-bg); // host is data-time="noc"
+  color: var(--text-on-dark);
+}
+
+.stars {
+  @include mixins.stars;
+  position: absolute;
+  inset: 0;
+}
+
+h1 {
+  position: absolute;
+  top: calc(64px + env(safe-area-inset-top, 0px));
+  left: var(--screen-edge);
+  right: var(--screen-edge);
+  text-align: center;
+  font-family: var(--font-hand);
+  font-size: var(--fs-hand-xl);
+  line-height: var(--lh-hand-xl);
+  font-weight: var(--fw-hand-lg);
+  color: var(--gold-pale);
+}
+
+.stage {
+  position: absolute;
+  top: 20%;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 76px;
+}
+
+.pile {
+  position: relative;
+  --polaroid-w: min(280px, 34dvh); // design: 252px; wider so the 26px captions fit on one line
+  --polaroid-fs: var(--fs-hand-album);
+  width: var(--polaroid-w);
+}
+
+.back {
+  position: absolute;
+  inset: 6px 0 0;
+  background: var(--paper-polaroid);
+  border-radius: var(--radius-polaroid);
+  box-shadow: var(--shadow-card);
+}
+
+.b1 {
+  transform: rotate(6deg);
+  opacity: 0.9;
+}
+
+.b2 {
+  transform: rotate(-5deg);
+  opacity: 0.95;
+}
+
+.front {
+  position: relative;
+  transform: rotate(-1.5deg);
+  animation: flip 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes flip {
+  from {
+    opacity: 0;
+    transform: rotate(3deg) translateY(-12px) scale(0.96);
+  }
+}
+
+// Reduced motion: a plain crossfade, no tilt or travel.
+@media (prefers-reduced-motion: reduce) {
+  .front {
+    animation: crossfade 240ms ease-out both;
+  }
+
+  @keyframes crossfade {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+// Desktop: the previous photo on the left, the next one waiting on the right.
+.side {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .stage {
+    top: 136px;
+  }
+
+  .pile {
+    --polaroid-w: 340px;
+  }
+
+  .center {
+    gap: var(--space-6);
+  }
+
+  .side {
+    display: block;
+    flex: none;
+    width: 200px;
+    margin-top: 56px;
+    --polaroid-w: 200px;
+  }
+
+  .left {
+    transform: rotate(-4deg);
+    opacity: 0.85;
+  }
+
+  .right {
+    visibility: hidden;
+  }
+
+  .ghost {
+    visibility: visible;
+    height: 250px;
+    background: var(--paper-polaroid);
+    border-radius: var(--radius-polaroid);
+    box-shadow: var(--shadow-card);
+    transform: rotate(4deg);
+    opacity: 0.35;
+  }
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+
+  span {
+    width: 28px;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: var(--track-off);
+    transition: background-color var(--t-ui);
+  }
+
+  .seen {
+    background: var(--accent);
+    opacity: 0.55;
+  }
+
+  .on {
+    background: var(--accent);
+  }
+}
+
+.skip {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+
+  &:focus-visible {
+    outline-offset: -8px;
+  }
+}
+
+.hint {
+  position: absolute;
+  bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  left: var(--screen-edge);
+  right: var(--screen-edge);
+  text-align: center;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 700;
+  color: var(--text-muted);
+  pointer-events: none;
+}

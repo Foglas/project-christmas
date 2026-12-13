@@ -1,0 +1,34 @@
+<div class="stars" aria-hidden="true"></div>
+<h1>{{ t.title }}</h1>
+
+<div class="stage">
+  <div class="side left">
+    @if (prev(); as p) {
+      <app-polaroid [src]="p.src" [caption]="p.caption" [time]="p.time" />
+    }
+  </div>
+  <div class="center">
+    <div class="pile">
+      <div class="back b1" aria-hidden="true"></div>
+      <div class="back b2" aria-hidden="true"></div>
+      @for (page of [current()]; track page.caption) {
+        <app-polaroid
+          class="front motion-fade"
+          [src]="page.src"
+          [caption]="page.caption"
+          [time]="page.time"
+        />
+      }
+    </div>
+    <div class="dots" role="img" [attr.aria-label]="progress()">
+      @for (page of pages(); track page.caption; let i = $index) {
+        <span [class.seen]="i < index()" [class.on]="i === index()"></span>
+      }
+    </div>
+  </div>
+  <div class="side right" [class.ghost]="next()" aria-hidden="true"></div>
+</div>
+
+<button #skip type="button" class="skip" [attr.aria-label]="t.next" (click)="advance()"></button>
+<p class="hint">{{ t.skip }}</p>
+<app-mute-button />

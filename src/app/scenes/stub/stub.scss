@@ -1,0 +1,105 @@
+@use '../../../styles/mixins';
+
+:host {
+  @include mixins.screen;
+}
+
+.scene {
+  @include mixins.screen;
+  background: var(--scene-bg);
+  color: var(--hud-text);
+}
+
+.floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 25%;
+  background: var(--scene-floor);
+}
+
+.top {
+  position: absolute;
+  z-index: 3;
+  top: calc(20px + env(safe-area-inset-top, 0px));
+  left: var(--screen-edge);
+  right: var(--screen-edge);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.head {
+  position: absolute;
+  top: calc(88px + env(safe-area-inset-top, 0px));
+  left: var(--screen-edge);
+  right: var(--screen-edge);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+
+  h1 {
+    font-size: var(--fs-title);
+    line-height: var(--lh-title);
+    font-weight: var(--fw-title);
+  }
+}
+
+.badge {
+  padding: 6px var(--space-3);
+  border: 2px dashed var(--hud-muted);
+  border-radius: var(--radius-pill);
+  color: var(--hud-muted);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-label);
+}
+
+.photo {
+  position: absolute;
+  left: 50%;
+  top: calc(196px + env(safe-area-inset-top, 0px));
+  --polaroid-w: min(240px, 34dvh);
+  transform: translateX(-50%) rotate(-3deg);
+  animation: develop var(--t-ui) both;
+}
+
+@keyframes develop {
+  from {
+    opacity: 0;
+  }
+}
+
+.bottom {
+  position: absolute;
+  z-index: 2;
+  left: var(--screen-edge);
+  right: var(--screen-edge);
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.finish {
+  min-height: 52px;
+  padding: 0 var(--space-5);
+  border: 2px dashed var(--hud-text);
+  border-radius: var(--radius-pill);
+  background: var(--surface-glass);
+  color: var(--hud-text);
+  font-size: var(--fs-body);
+  font-weight: 800;
+}

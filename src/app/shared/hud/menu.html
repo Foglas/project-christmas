@@ -1,0 +1,56 @@
+<button
+  #trigger
+  type="button"
+  class="trigger"
+  [class.open]="open()"
+  [attr.aria-label]="open() ? t.closeMenu : t.menu"
+  [attr.aria-expanded]="open()"
+  aria-controls="game-menu"
+  (click)="toggle()"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    @if (open()) {
+      <path d="M6 6l12 12M18 6L6 18" />
+    } @else {
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    }
+  </svg>
+</button>
+
+@if (open()) {
+  <div class="backdrop" (click)="close()"></div>
+  <div id="game-menu" class="panel">
+    <button
+      #firstItem
+      type="button"
+      role="switch"
+      class="item sound"
+      [attr.aria-checked]="!audio.muted()"
+      (click)="audio.toggleMute()"
+    >
+      <span class="label">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9h4l5-4v14l-5-4H4z" />
+          @if (!audio.muted()) {
+            <path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" />
+          }
+        </svg>
+        {{ audio.muted() ? t.soundOff : t.soundOn }}
+      </span>
+      <span class="track" aria-hidden="true"><span class="knob"></span></span>
+    </button>
+    <button type="button" class="item" (click)="askRestart()">
+      <span class="label">
+        <svg class="danger" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 12a8 8 0 1 0 2.4-5.7" />
+          <path d="M4 4v5h5" />
+        </svg>
+        {{ t.restart }}
+      </span>
+    </button>
+  </div>
+}
+
+@if (confirming()) {
+  <app-confirm-dialog (answer)="onAnswer($event)" />
+}

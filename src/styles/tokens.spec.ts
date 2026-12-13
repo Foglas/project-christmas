@@ -38,7 +38,7 @@ describe('design tokens', () => {
 
   it('matches every palette row in docs/design.md', () => {
     const palette = design.slice(design.indexOf('### Palette'), design.indexOf('### Semantic'));
-    const rows = [...palette.matchAll(/^\| `(--[a-z-]+)` \| `(#[0-9a-f]{6})` \|/gm)];
+    const rows = [...palette.matchAll(/^\| `(--[a-z-]+)` +\| `(#[0-9a-f]{6})` +\|/gm)];
     expect(rows.length).toBe(12);
     for (const [, name, hex] of rows) {
       expect(tokens).toContain(`${name}: ${hex};`);

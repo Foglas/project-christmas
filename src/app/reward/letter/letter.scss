@@ -1,0 +1,145 @@
+@use '../../../styles/mixins';
+
+:host {
+  @include mixins.screen;
+  background: var(--night-deep);
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 75%, var(--candle-halo), transparent 60%);
+  opacity: 0.4;
+}
+
+.paper {
+  position: absolute;
+  top: calc(56px + env(safe-area-inset-top, 0px));
+  bottom: calc(172px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  width: min(calc(100% - 40px), 560px);
+  transform: translateX(-50%);
+  overflow-y: auto;
+  padding: 40px 28px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--paper-letter);
+  color: var(--ink);
+  box-shadow: var(--shadow-lift);
+  font-family: var(--font-hand);
+  --focus-color: var(--focus-color-on-light);
+  // Deckled edge.
+  clip-path: polygon(
+    0 1%,
+    4% 0,
+    9% 0.8%,
+    15% 0,
+    22% 0.6%,
+    30% 0,
+    38% 0.9%,
+    46% 0.2%,
+    54% 0.8%,
+    62% 0,
+    70% 0.7%,
+    78% 0.1%,
+    86% 0.9%,
+    93% 0,
+    100% 0.7%,
+    99.4% 12%,
+    100% 25%,
+    99.3% 40%,
+    100% 55%,
+    99.5% 70%,
+    100% 85%,
+    99.4% 100%,
+    92% 99.2%,
+    84% 100%,
+    75% 99.3%,
+    66% 100%,
+    57% 99.2%,
+    48% 100%,
+    39% 99.4%,
+    30% 100%,
+    21% 99.2%,
+    12% 100%,
+    4% 99.3%,
+    0 100%,
+    0.6% 85%,
+    0 70%,
+    0.7% 55%,
+    0 40%,
+    0.6% 25%,
+    0 12%
+  );
+}
+
+h1 {
+  font-size: var(--fs-hand-lg);
+  line-height: 1.1;
+  font-weight: var(--fw-hand-lg);
+}
+
+p {
+  font-size: var(--fs-hand);
+  line-height: 1.35;
+  font-weight: var(--fw-hand);
+  color: var(--ink);
+}
+
+.signature {
+  margin-top: auto;
+  align-self: flex-end;
+  font-size: var(--fs-signature);
+  font-weight: var(--fw-hand-lg);
+}
+
+.seal {
+  position: absolute;
+  top: calc(36px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  width: 56px;
+  height: 56px;
+  margin-left: -28px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  background: radial-gradient(circle at 40% 35%, var(--seal-light), var(--seal-dark));
+  box-shadow: 0 3px 8px var(--scrim);
+
+  svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: var(--seal-mark);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+}
+
+.actions {
+  position: absolute;
+  left: 50%;
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  width: min(calc(100% - 48px), 420px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.web {
+  @include mixins.btn-primary;
+  width: 100%;
+}
+
+.replay {
+  @include mixins.btn-link;
+}
+
+// Above the paper's top edge, so it doesn't cover the deckled corner.
+app-mute-button {
+  top: calc(var(--space-1) + env(safe-area-inset-top, 0px));
+  right: var(--space-4);
+}

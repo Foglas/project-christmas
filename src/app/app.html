@@ -1,1 +1,24 @@
-<router-outlet />
+<main>
+  @switch (screen()) {
+    @case ('intro') {
+      <app-intro (start)="onStart()" />
+    }
+    @case ('loading') {
+      <app-loading (done)="loading.set(false)" />
+    }
+    @case ('fallback') {
+      <app-fallback />
+    }
+    @case ('chapter') {
+      @for (chapter of playChapter(); track chapter) {
+        <app-stub [chapter]="chapter" />
+      }
+    }
+    @case ('album') {
+      <app-album />
+    }
+    @case ('letter') {
+      <app-letter />
+    }
+  }
+</main>

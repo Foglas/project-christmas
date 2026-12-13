@@ -1,0 +1,38 @@
+@if (showTitle()) {
+  <app-title-card [title]="info().title" [time]="state.timeOfDay()" (done)="onTitleDone()" />
+}
+
+<div class="scene" [inert]="showTitle()">
+  <div class="floor" aria-hidden="true"></div>
+
+  <header class="top">
+    <app-timeline [current]="state.timeOfDay()" />
+    <app-menu />
+  </header>
+
+  <div class="head">
+    <span class="badge">{{ dev.stubBadge }}</span>
+    <h1>{{ info().title }}</h1>
+  </div>
+
+  @if (photo(); as p) {
+    @if (info().caption; as caption) {
+      <app-polaroid class="photo" [src]="p" [caption]="caption" />
+    }
+  }
+
+  <div class="bottom">
+    @if (info().hint; as hint) {
+      <app-hint-chip [text]="hint" />
+    }
+    <app-speech-bubble [line]="info().line" />
+    <div class="actions">
+      @if (info().camera) {
+        <app-camera-button [pulse]="!photo()" (shoot)="takePhoto()" />
+      }
+      <button #finishButton type="button" class="finish" (click)="finish()">
+        {{ dev.finish }}
+      </button>
+    </div>
+  </div>
+</div>
