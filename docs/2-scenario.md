@@ -49,7 +49,7 @@ She spends one Štědrý den, from morning to night, in a cozy Prague flat with 
 | Key           | What                                                                                             |
 | ------------- | ------------------------------------------------------------------------------------------------ |
 | `{JMÉNO}`     | Her name or nickname, in the **vocative** (used in `Dobré ráno, {JMÉNO}!` and `Milá {JMÉNO},`)   |
-| `{NPC_JMÉNO}` | The author's name or nickname, shown in the speech bubble (see `docs/3-npc.md`)                  |
+| `{NPC_JMÉNO}` | The author's name in the speech bubble: **`Kuba`** (settled, see `docs/3-npc.md`)                |
 | `{DÁREK_1}`   | Gift 1: what it is (text plus an image, WebP ≤ 800 px in `public/gifts/`) and a line for the NPC |
 | `{DÁREK_2}`   | Gift 2: same                                                                                     |
 | `{VZKAZ}`     | The personal letter text (any length, ideally 4–10 sentences)                                    |

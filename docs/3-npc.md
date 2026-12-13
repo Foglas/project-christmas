@@ -1,36 +1,38 @@
-# NPC: the author as her companion (DRAFT)
+# NPC: the author as her companion
 
 > **Define in this order:** step 5 is the photo, the appearance table, the outfit and `{NPC_JMÉNO}`.
 
-> **Status: DRAFT.** The appearance section is filled in after the author sends the reference photo.
+> **Status: approved (2026-12-13)** through the NPC design artifact in `docs/design.md`, which is the visual source of truth.
 > **Privacy:** the photo is stored only in `docs/private/`, which must be gitignored. It is never committed and never uploaded to any service. Only the derived low-poly model goes into the repo.
 
 ## Concept
 
 - A **stylized low-poly look-alike** of the author, matching the cozy style in `docs/1-style.md`. It is not a realistic scan.
-- **Base:** a CC0 rigged character (Quaternius modular characters), customized to match the photo.
-- **Animations** from the base rig:
+- **Base:** a procedural low-poly model built in code (about 3–4k triangles, flat colours from `NPC_PALETTE`), as in the approved design. No external rig.
+- **Animations** (procedural poses, see the 6 poses in the design):
   - `idle`;
   - `walk`;
   - `wave`;
   - `talk`, a light idle with head and hand motion;
-  - `give`, holding an item out to her (if the rig lacks it, a simple arm pose instead).
+  - `give`, holding an item out to her (a simple arm pose).
 - **Speech:** short Czech lines in the HUD speech bubble, shown with the NPC's name. There is no voice acting.
-- **Name in the bubble:** `{NPC_JMÉNO}` (the author's name or nickname, as she uses it).
+- **Name in the bubble:** `{NPC_JMÉNO}` = **`Kuba`**.
 
-## Appearance (to fill in from the photo)
+## Appearance (from the approved design)
 
-| Trait                                  | Value                                                                                     |
-| -------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Height / build                         | _tbd_                                                                                     |
-| Hair: style, length, colour            | _tbd_                                                                                     |
-| Facial hair                            | _tbd_                                                                                     |
-| Glasses                                | _tbd_                                                                                     |
-| Skin tone                              | _tbd_                                                                                     |
-| Eye colour (if visible at this scale)  | _tbd_                                                                                     |
-| Typical clothes                        | _tbd_                                                                                     |
-| Christmas outfit                       | a Christmas sweater (colour and pattern _tbd_); a coat, scarf and hat for the Prague walk |
-| Distinctive detail (watch, earring, …) | _tbd_                                                                                     |
+| Trait                                     | Value                                                                                                 |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Height / build                            | about 1.80 m, average build                                                                           |
+| Hair: style, length, colour               | dark brown curls, volume on top, fringe onto the forehead, shorter sides                              |
+| Facial hair                               | short stubble, a light moustache and chin beard                                                       |
+| Glasses                                   | black rectangular frames: the main recognisable feature, even when small                              |
+| Skin tone                                 | light                                                                                                 |
+| Eye colour (if visible at this scale)     | not shown: eyes are dark smiling arcs                                                                 |
+| Expression                                | a slight smirk                                                                                        |
+| Christmas outfit (home: ráno, večer, noc) | berry-red Christmas sweater with a white patterned band, dark jeans                                   |
+| Outdoor outfit (odpoledne)                | charcoal coat, green scarf with cream stripes, cream beanie with a red bobble, a lantern of their own |
+
+Hex values: see "NPC Kuba palette" in `docs/design.md`.
 
 ## Role per chapter
 

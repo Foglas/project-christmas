@@ -6,7 +6,7 @@ Only rows with status `approved` may be implemented.
 | Feature                                              | Artifact URL                                      | Slug                                 | Version         | Date       | Status   | Summary                                                                                                                               |
 | ---------------------------------------------------- | ------------------------------------------------- | ------------------------------------ | --------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | Style guide (tokens, components, HUD, intro, letter) | https://claude.ai/artifact/BnfQ3m7EVVgK3HJEtkXFRR | 575b84fc-12f1-4343-9ddb-98c387a53680 | 1797111725-36f3 | 2026-12-12 | approved | Style guide canvas: tokens, time-of-day HUD tints, components with states, 7 phone screens, desktop HUD, motion/reduced-motion table. |
-| NPC Kuba (character, poses, avatar, in-game)         | https://claude.ai/artifact/TF2GqzmE6cFWkbCkHZdmvq | d482cd75-1b03-4bfc-9393-b8fed1cd6c42 | 1797126254-07af | 2026-12-13 | draft    | Low-poly Kuba: front/¾/side/outdoor views, palette, 6 poses, bubble avatar in 4 HUD tints, 4 chapter phone screens, desktop ráno.     |
+| NPC Kuba (character, poses, avatar, in-game)         | https://claude.ai/artifact/TF2GqzmE6cFWkbCkHZdmvq | d482cd75-1b03-4bfc-9393-b8fed1cd6c42 | 1797126254-07af | 2026-12-13 | approved | Low-poly Kuba: front/¾/side/outdoor views, palette, 6 poses, bubble avatar in 4 HUD tints, 4 chapter phone screens, desktop ráno.     |
 
 ## Tokens
 
