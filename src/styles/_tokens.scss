@@ -62,6 +62,11 @@
   --fs-hand: 24px; // design range 24–26 px
   --lh-hand: 34px;
   --fw-hand: 500;
+  --fs-button: 19px; // primary buttons (Začít den, Otevřít dopis, Otevřít tvůj web)
+  --fs-link: 15px; // gold text links (Přečíst dopis, Projít den znovu)
+  --fs-hand-album: 26px; // album polaroid captions (top of the --fs-hand range)
+  --fs-hand-xl: 44px; // album title
+  --lh-hand-xl: 48px;
 
   // Spacing (4pt grid)
   --space-1: 4px;
@@ -90,6 +95,33 @@
   --t-flash-in: 80ms ease-out;
   --t-flash-out: 420ms ease-in;
   --t-pulse: 1200ms ease-in-out infinite;
+
+  // Walking skeleton (artifact 3006f5b7-c5e6-4f9f-bf14-2a42b0fca53f) and the
+  // style guide screens (intro, loading, letter): shades used only there.
+  --night-deep: #0d1322; // letter, album, roof silhouettes
+  --night-ink: #121a2e; // intro / loading sky
+  --night-mid: #2a3555; // loading glow centre
+  --text-soft: #e6e9f2; // intro subtitle and tip
+  --gold-pale: #ffe3b3; // album title
+  --gold-glow: 0 0 28px rgba(255, 196, 107, 0.6);
+  --danger-on-dark: #e8858b; // restart icon on dark glass
+  --wood-light: #9a6644; // parquet stripe
+  --scrim: rgba(13, 19, 34, 0.72);
+  --scrim-soft: rgba(13, 19, 34, 0.55);
+  --glass-strong: rgba(29, 42, 68, 0.85); // fallback card
+  --shadow-lift: 0 12px 32px rgba(10, 14, 26, 0.6);
+  --shadow-bubble: 0 8px 24px rgba(13, 19, 34, 0.25);
+  --track-off: rgba(244, 246, 251, 0.3);
+  --frost-glow: inset 0 0 60px 20px rgba(244, 246, 251, 0.35); // frosted intro window
+  --candle-halo: rgba(255, 196, 107, 0.45); // candle glow (loading, letter)
+  --wax-shade: inset -8px 0 0 rgba(43, 35, 32, 0.08);
+  --bar-track: rgba(244, 246, 251, 0.15);
+  --fs-signature: 30px;
+  --seal-light: #d04a52;
+  --seal-dark: #8f2730;
+  --seal-mark: #f3c9b8;
+  --pulse-red: rgba(184, 50, 58, 0.55);
+  --pulse-red-0: rgba(184, 50, 58, 0);
 }
 
 // Time of day: set `data-time` on the game root. No attribute = vecer.
@@ -100,6 +132,10 @@
   --hud-text: var(--snow);
   --hud-muted: #c9cfdd;
   --hud-ring: inset 0 0 0 1px rgba(244, 246, 251, 0.18);
+  // Stub / title-card backdrop (stands in for the 3D scene until it exists).
+  --scene-bg: linear-gradient(180deg, #121a2e 0%, #1d2a44 60%, #2c3a5a 100%);
+  --scene-floor: repeating-linear-gradient(135deg, #7a4e33 0 22px, #6e4830 22px 44px);
+  --scene-photo: #1d2a44; // placeholder polaroid background
 }
 
 [data-time='rano'] {
@@ -109,6 +145,10 @@
   --hud-ring: inset 0 0 0 1px transparent;
   // Light frosted HUD: a gold ring would be ~1.5:1 on it, so focus turns berry red.
   --focus-color: var(--focus-color-on-light);
+  --danger-on-dark: var(--berry-red);
+  --scene-bg: linear-gradient(180deg, #f3d1c8 0%, #f7e4dc 50%, #e9d2c2 100%);
+  --scene-floor: repeating-linear-gradient(135deg, #9a6644 0 22px, #8a5a3b 22px 44px);
+  --scene-photo: #f3d1c8;
 }
 
 [data-time='odpoledne'] {
@@ -116,6 +156,9 @@
   --hud-text: var(--snow);
   --hud-muted: #d6d0e6;
   --hud-ring: inset 0 0 0 1px transparent;
+  --scene-bg: linear-gradient(180deg, #2a2647 0%, #4a3f6b 55%, #6b5578 100%);
+  --scene-floor: linear-gradient(180deg, #f4f6fb 0%, #d9dce8 100%);
+  --scene-photo: #4a3f6b;
 }
 
 [data-time='noc'] {
@@ -123,6 +166,9 @@
   --hud-text: #ffe3b3;
   --hud-muted: #b9a98a;
   --hud-ring: inset 0 0 0 1px rgba(255, 196, 107, 0.3);
+  --scene-bg: radial-gradient(circle at 50% 60%, #2a2a40 0%, #0d1322 70%);
+  --scene-floor: repeating-linear-gradient(135deg, #4a3020 0 22px, #3f281b 22px 44px);
+  --scene-photo: #121a2e;
 }
 
 // Reduced motion (per the design's motion table):

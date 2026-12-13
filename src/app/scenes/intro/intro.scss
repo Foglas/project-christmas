@@ -1,0 +1,126 @@
+@use '../../../styles/mixins';
+
+:host {
+  @include mixins.screen;
+  background: linear-gradient(
+    180deg,
+    var(--night-ink) 0%,
+    var(--night-blue) 55%,
+    var(--dusk-violet) 100%
+  );
+  color: var(--text-on-dark);
+}
+
+.roofs {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 220px;
+}
+
+.roof {
+  fill: var(--night-deep);
+  opacity: 0.85;
+}
+
+.snowline {
+  fill: none;
+  stroke: var(--snow);
+  stroke-width: 4;
+  opacity: 0.7;
+}
+
+.window {
+  fill: var(--candle-gold);
+}
+
+// The window frame and the frost on the glass.
+.frost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 14px var(--wood-warm),
+    var(--frost-glow);
+}
+
+.sill {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 50%;
+  height: 14px;
+  background: var(--wood-warm);
+}
+
+.head {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 14%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: center;
+
+  h1 {
+    font-size: var(--fs-display);
+    line-height: 1.15;
+    font-weight: var(--fw-display);
+    text-shadow: 0 2px 12px var(--scrim-soft);
+  }
+
+  p {
+    max-width: 30ch;
+    color: var(--text-soft);
+    line-height: 1.45;
+  }
+}
+
+.flake {
+  width: 40px;
+  height: 40px;
+  fill: none;
+  stroke: var(--candle-gold);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.foot {
+  position: absolute;
+  left: var(--space-5);
+  right: var(--space-5);
+  bottom: calc(var(--space-7) + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.start {
+  @include mixins.btn-primary;
+  min-width: 220px;
+}
+
+.letter {
+  @include mixins.btn-link;
+}
+
+.tip {
+  max-width: 34ch;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--scrim-soft);
+  color: var(--text-soft);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  text-align: center;
+}
+
+// Inside the 14px window frame, as on the intro artboard.
+app-mute-button {
+  top: calc(28px + env(safe-area-inset-top, 0px));
+  right: 28px;
+}

@@ -1,0 +1,76 @@
+// Shared component mixins. They emit nothing on their own; components `@use` them.
+// Values come only from the tokens in _tokens.scss.
+
+// A full-screen layer (screens and overlays).
+@mixin screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+// Gold pill button (Začít den, Otevřít dopis, Otevřít tvůj web).
+@mixin btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--ink);
+  font-size: var(--fs-button);
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: var(--gold-glow);
+  transition:
+    transform var(--t-tap),
+    background-color var(--t-tap);
+
+  &:active {
+    background: var(--accent-pressed);
+    transform: scale(0.97);
+  }
+}
+
+// Gold text link with a 44px tap target (Přečíst dopis, Projít den znovu).
+@mixin btn-link {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: var(--fs-link);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+// Round 44px glass icon button (menu, mute).
+@mixin btn-glass-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-glass);
+  box-shadow: var(--hud-ring);
+  color: var(--hud-text);
+  backdrop-filter: blur(8px);
+}
+
+// Static twinkling stars / still snowflakes (background decoration).
+@mixin stars {
+  background-image:
+    radial-gradient(circle 1.5px at 40px 120px, var(--snow) 60%, transparent),
+    radial-gradient(circle 2px at 300px 90px, var(--snow) 60%, transparent),
+    radial-gradient(circle 1.2px at 210px 220px, var(--snow) 60%, transparent),
+    radial-gradient(circle 2.4px at 350px 300px, var(--snow) 60%, transparent),
+    radial-gradient(circle 1.6px at 70px 520px, var(--snow) 60%, transparent),
+    radial-gradient(circle 2px at 330px 610px, var(--snow) 60%, transparent),
+    radial-gradient(circle 1.3px at 150px 690px, var(--snow) 60%, transparent);
+  background-size: 390px 844px;
+  opacity: 0.7;
+}

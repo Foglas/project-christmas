@@ -1,0 +1,125 @@
+@use '../../../styles/mixins';
+
+:host {
+  position: relative;
+  flex: none;
+}
+
+.trigger {
+  @include mixins.btn-glass-icon;
+  position: relative;
+  z-index: 31;
+
+  &.open {
+    background: var(--accent);
+    color: var(--ink);
+  }
+}
+
+svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+}
+
+.panel {
+  position: absolute;
+  top: calc(var(--tap-min) + var(--space-3));
+  right: 0;
+  z-index: 31;
+  width: 260px;
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--surface-glass);
+  box-shadow: var(--hud-ring), var(--shadow-card);
+  backdrop-filter: blur(16px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  animation: drop var(--t-ui) both;
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.item {
+  min-height: 52px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--hud-text);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  text-align: left;
+
+  svg {
+    width: 22px;
+    height: 22px;
+    stroke-width: 2;
+  }
+}
+
+.sound {
+  background: color-mix(in srgb, var(--hud-text) 8%, transparent);
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.danger {
+  stroke: var(--danger-on-dark);
+}
+
+.track {
+  flex: none;
+  position: relative;
+  width: 44px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  background: var(--track-off);
+  transition: background-color var(--t-tap);
+}
+
+.knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-pill);
+  background: var(--snow);
+  transition: transform var(--t-tap);
+}
+
+[aria-checked='true'] {
+  .track {
+    background: var(--accent);
+  }
+
+  .knob {
+    background: var(--ink);
+    transform: translateX(18px);
+  }
+}

@@ -1,0 +1,104 @@
+@use '../../../styles/mixins';
+
+:host {
+  @include mixins.screen;
+  background: radial-gradient(circle at 50% 42%, var(--night-mid) 0%, var(--night-ink) 60%);
+  color: var(--text-on-dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+.candle {
+  position: relative;
+  width: 120px;
+  height: 180px;
+}
+
+.glow {
+  position: absolute;
+  left: 10px;
+  top: 0;
+  width: 100px;
+  height: 100px;
+  border-radius: var(--radius-pill);
+  background: radial-gradient(circle, var(--candle-halo), transparent 70%);
+}
+
+.flame {
+  position: absolute;
+  left: 45px;
+  top: 22px;
+  width: 30px;
+  height: 48px;
+  transform-origin: 50% 100%;
+  animation: flick 1.6s ease-in-out infinite;
+}
+
+@keyframes flick {
+  40% {
+    transform: scale(0.94, 1.06);
+  }
+  70% {
+    transform: scale(1.04, 0.96);
+  }
+}
+
+.outer {
+  fill: var(--candle-gold);
+}
+
+.inner {
+  fill: var(--gold-pale);
+}
+
+.wick {
+  position: absolute;
+  left: 59px;
+  top: 68px;
+  width: 2px;
+  height: 10px;
+  background: var(--ink);
+}
+
+.wax {
+  position: absolute;
+  left: 36px;
+  top: 78px;
+  width: 48px;
+  height: 100px;
+  border-radius: var(--radius-sm) var(--radius-sm) var(--space-1) var(--space-1);
+  background: var(--snow);
+  box-shadow: var(--wax-shade);
+}
+
+p {
+  font-size: var(--fs-button);
+  font-weight: 700;
+}
+
+.bar {
+  width: 160px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--bar-track);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  animation: fill 1200ms ease-out both;
+}
+
+@keyframes fill {
+  from {
+    width: 8%;
+  }
+  to {
+    width: 100%;
+  }
+}

@@ -1,0 +1,39 @@
+<svg class="scene" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <path
+    class="roofs"
+    d="M0 520 L40 520 L40 480 L70 455 L100 480 L100 520 L130 520 L130 470 L148 420 L166 470 L166 520 L200 520 L200 460 L240 460 L240 520 L280 520 L280 490 L312 466 L344 490 L344 520 L390 520 L390 844 L0 844 Z"
+  />
+  <g class="lit">
+    <rect x="56" y="490" width="8" height="10" />
+    <rect x="214" y="478" width="8" height="10" />
+    <rect x="306" y="494" width="8" height="10" />
+  </g>
+  <rect class="frame" x="22" y="40" width="346" height="560" />
+  <path class="bars" d="M195 40v560M22 300h346" />
+  <path
+    class="frost"
+    d="M29 47 Q90 90 60 140 Q40 180 29 200Z M361 47 Q300 70 330 120 Q350 150 361 160Z M29 593 Q100 560 150 593Z M361 593 Q300 550 240 593Z"
+  />
+  <g class="flakes">
+    <circle cx="80" cy="120" r="2.4" />
+    <circle cx="150" cy="210" r="1.8" />
+    <circle cx="260" cy="90" r="2.2" />
+    <circle cx="320" cy="240" r="1.6" />
+    <circle cx="110" cy="380" r="2" />
+    <circle cx="280" cy="420" r="2.6" />
+    <circle cx="230" cy="340" r="1.5" />
+  </g>
+  <rect class="room" x="0" y="600" width="390" height="244" />
+</svg>
+
+<app-mute-button />
+
+<div class="card">
+  <svg class="envelope" viewBox="0 0 64 48" aria-hidden="true">
+    <rect class="paper" x="4" y="4" width="56" height="40" rx="3" />
+    <path class="flap" d="M4 6l28 22L60 6" />
+    <circle class="seal" cx="32" cy="28" r="7" />
+  </svg>
+  <p>{{ t.no3d }}</p>
+  <button appAutofocus type="button" (click)="state.openLetter()">{{ t.openLetter }}</button>
+</div>

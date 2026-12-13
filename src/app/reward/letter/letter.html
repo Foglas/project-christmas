@@ -1,0 +1,22 @@
+<div class="glow" aria-hidden="true"></div>
+<app-snow mode="burst" />
+<app-mute-button />
+
+<article class="paper">
+  <h1>{{ t.greeting }}</h1>
+  @for (p of paragraphs; track $index) {
+    <p>{{ p }}</p>
+  }
+  <p class="signature">{{ t.signature }}</p>
+</article>
+
+<div class="seal" aria-hidden="true">
+  <svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9" /></svg>
+</div>
+
+<div class="actions">
+  <a appAutofocus class="web" [href]="rewardUrl" target="_blank" rel="noopener">{{
+    t.openWebsite
+  }}</a>
+  <button type="button" class="replay" (click)="state.restartDay()">{{ t.replay }}</button>
+</div>

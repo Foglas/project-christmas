@@ -1,0 +1,174 @@
+// All player-facing Czech strings, kept in one place for proofreading.
+// Source of truth: docs/2-scenario.md (story and lines) and the approved design
+// artifacts in docs/design.md (UI labels and aria texts).
+
+// ============================================================================
+// PLACEHOLDERS: the author fills these in before 22 Dec 2026.
+// ============================================================================
+
+/** Her name or nickname in the vocative ("Dobré ráno, …!", "Milá …,"). */
+export const JMENO = '{JMÉNO}';
+
+/** The NPC's name in the speech bubble (settled, see docs/3-npc.md). */
+export const NPC_JMENO = 'Kuba';
+
+export interface Gift {
+  /** What it is, shown on the gift card. */
+  readonly text: string;
+  /** The NPC's line after she unwraps it. */
+  readonly npcLine: string;
+  /** WebP, at most 800 px, in public/gifts/. */
+  readonly image: string;
+  /** Alt text of the image. */
+  readonly imageAlt: string;
+}
+
+export const DAREK_1: Gift = {
+  text: '{DÁREK_1}',
+  npcLine: '{DÁREK_1: věta pro Kubu}',
+  image: 'gifts/darek-1.webp',
+  imageAlt: '{DÁREK_1}',
+};
+
+export const DAREK_2: Gift = {
+  text: '{DÁREK_2}',
+  npcLine: '{DÁREK_2: věta pro Kubu}',
+  image: 'gifts/darek-2.webp',
+  imageAlt: '{DÁREK_2}',
+};
+
+/** The personal letter. Separate paragraphs with a blank line. */
+export const VZKAZ = '{VZKAZ}';
+
+/** Signature under the letter. */
+export const PODPIS = '{PODPIS}';
+
+// ============================================================================
+// END OF PLACEHOLDERS
+// ============================================================================
+
+export const TEXTS = {
+  intro: {
+    title: `Dobré ráno, ${JMENO}!`,
+    subtitle: 'Dnes je Štědrý den. Čeká nás spousta práce… a pár překvapení.',
+    start: 'Začít den',
+    tip: 'Tip: hra má zvuk. Ztlumit ho můžeš kdykoli vpravo nahoře.',
+    readLetter: 'Přečíst dopis',
+    loading: 'Zapalujeme svíčky…',
+    loadingLabel: 'Načítání',
+    no3d: 'Tohle zařízení si s 3D neporadí. Dopis si ale přečíst můžeš.',
+    openLetter: 'Otevřít dopis',
+  },
+
+  hud: {
+    timelineLabel: 'Denní doba',
+    timeline: { rano: 'ráno', odpoledne: 'odpoledne', vecer: 'večer', noc: 'noc' },
+    menu: 'Menu',
+    closeMenu: 'Zavřít menu',
+    soundOn: 'Zvuk: zapnuto',
+    soundOff: 'Zvuk: vypnuto',
+    mute: 'Ztlumit zvuk',
+    unmute: 'Zapnout zvuk',
+    restart: 'Začít znovu',
+    restartConfirm: 'Opravdu začít celý den znovu?',
+    yes: 'Ano',
+    no: 'Ne',
+    camera: 'Vyfotit',
+  },
+
+  ch1: {
+    title: 'Ráno · Zdobíme stromek',
+    npcArrival: 'Dobré ráno! Pomůžeš mi nazdobit stromek?',
+    instruction: 'Vezmi ozdobu z krabice a pověs ji na stromek.',
+    after4: 'To vypadá krásně. Ještě pár!',
+    starUnlocked: 'A teď to nejdůležitější – hvězda na špičku.',
+    starTooEarly: 'Hvězda přijde až nakonec. Ještě pár ozdob!',
+    miss: 'Kousek vedle – zkus to přímo na větvičku.',
+    after5Misses: 'Klepni na jedno ze zlatě svítících míst na stromku.',
+    done: 'Je nádherný. Nejhezčí, jaký jsme kdy měli.',
+    polaroidPrompt: 'Tohle si musíš vyfotit!',
+    polaroidCaption: 'Ráno · náš stromek',
+  },
+
+  ch2: {
+    title: 'Odpoledne · Pro Betlémské světlo',
+    npcStart: 'Oblékni se, jdeme pro Betlémské světlo. Do Betlémské kaple, kde jinde!',
+    atChapel: 'Klepni na lucernu a zapal si plamínek.',
+    lightTaken: 'Máme ho! Teď ho hlavně doneseme domů.',
+    atWaypoint: 'Klepni na zářící místo a jdeme dál.',
+    gustWarning: 'Fouká vítr! Drž „Chránit plamen“.',
+    desktopHint: 'Drž tlačítko nebo mezerník.',
+    gustSurvived: 'Uf, ustál to.',
+    lostLife: 'Plamínek se zachvěl… opatrně!',
+    allLivesLost: 'Nevadí, zapálím ti ho od svého. Jdeme dál.',
+    tram: 'Pozor, tramvaj!',
+    frontDoor: 'Jsme doma. Ještě zapálit svíčku na příborníku.',
+    done: 'Teď už je to opravdu Štědrý den.',
+    polaroidPrompt: 'Vyfoť si tu svíčku, než se setmí.',
+    polaroidCaption: 'Odpoledne · světlo z Betléma',
+    protectFlame: 'Chránit plamen',
+  },
+
+  ch3a: {
+    title: 'Večer · Štědrovečerní večeře',
+    npc: 'Prostřeme spolu stůl? Ať je všechno, jak má být.',
+    instruction: 'Vezmi věc z příborníku a polož ji na stůl.',
+    correct: 'Přesně tak.',
+    fishScale: 'Šupina pod talíř – ať se drží peníze.',
+    extraPlate: 'A jeden talíř navíc, kdyby přišel nečekaný host.',
+    duck: 'Kachničku si necháme na vanu.',
+    remote: 'Pohádky počkají až po večeři.',
+    slipper: 'Bačkora na stole? To snad ne!',
+    after3Wrong: 'Správné věci teď svítí.',
+    tableDone: 'Krása. Ještě jedna tradice…',
+    checklist: {
+      plates: 'talíře',
+      cutlery: 'příbory',
+      glasses: 'skleničky',
+      // The scenario names only these three in Czech. Labels for the candle, the
+      // fish scale and the extra plate are settled by the ch3 design.
+    },
+  },
+
+  ch3b: {
+    npc: 'Rozkrojíš jablíčko? Uvidíme, co nás čeká.',
+    instruction: 'Přejeď prstem napříč jablíčkem.',
+    miss: 'Napříč! Jako když kreslíš obzor.',
+    after5Misses: 'Stačí přejet kamkoli přes jablíčko.',
+    star: 'Hvězdička! Celý rok zdraví a štěstí.',
+    polaroidPrompt: 'Tohle musí do alba.',
+    polaroidCaption: 'Večer · hvězdička pro štěstí',
+  },
+
+  ch4: {
+    title: 'Noc · Dárky',
+    bell: 'Cink cink…',
+    npc: 'Slyšelas to? Ježíšek byl tady!',
+    instruction: 'Klepni na dárek a rozbal ho.',
+    bowFirst: 'Nejdřív rozvázat mašli.',
+    tearPaper: 'A teď roztrhni papír – přejeď po něm prstem.',
+    envelope: 'A poslední je obálka. Ta je jen pro tebe.',
+    polaroidCaption: 'Noc · Ježíšek tu byl',
+  },
+
+  album: {
+    title: 'Náš Štědrý den',
+    skip: 'Klepnutím přeskočíš',
+    next: 'Další fotka',
+    /** Progress label, e.g. "Fotka 2 ze 4". */
+    progress: (n: number, total: number) => `Fotka ${n} ze ${total}`,
+  },
+
+  letter: {
+    greeting: `Milá ${JMENO},`,
+    body: VZKAZ,
+    signature: PODPIS,
+    openWebsite: 'Otevřít tvůj web →',
+    replay: 'Projít den znovu',
+  },
+
+  dev: {
+    stubBadge: 'Vývojový zástupce kapitoly',
+    finish: 'Dokončit',
+  },
+} as const;
