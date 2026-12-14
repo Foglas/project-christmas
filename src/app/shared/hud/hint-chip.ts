@@ -1,9 +1,14 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-/** Instruction or hint chip above the speech bubble. */
+/** Instruction or hint chip above the speech bubble. `strong`: the gold-edged exact hint. */
 @Component({
   selector: 'app-hint-chip',
-  template: `<p role="status">{{ text() }}</p>`,
+  template: `<p role="status" [class.strong]="strong()">
+    @if (strong()) {
+      <span class="dot" aria-hidden="true"></span>
+    }
+    {{ text() }}
+  </p>`,
   styles: `
     :host {
       display: block;
@@ -20,9 +25,24 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       line-height: var(--lh-small);
       font-weight: var(--fw-small-strong);
     }
+    .strong {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      border: 2px solid var(--candle-gold);
+      box-shadow: var(--glow);
+    }
+    .dot {
+      flex: none;
+      width: 10px;
+      height: 10px;
+      border-radius: var(--radius-pill);
+      background: var(--candle-gold);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HintChip {
   readonly text = input.required<string>();
+  readonly strong = input(false);
 }

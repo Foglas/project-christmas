@@ -1,0 +1,239 @@
+@use '../../../styles/mixins';
+
+:host,
+.scene,
+.stage,
+.overlay,
+.slots {
+  @include mixins.screen;
+}
+
+.scene {
+  background: var(--scene-bg);
+  color: var(--hud-text);
+}
+
+// The 3D canvas fades in once the scene is built.
+.stage {
+  opacity: 0;
+  touch-action: none;
+  transition: opacity var(--t-ui);
+
+  &.ready {
+    opacity: 1;
+  }
+}
+
+.overlay {
+  z-index: 4;
+  pointer-events: none;
+}
+
+.slots {
+  z-index: 2;
+  pointer-events: none;
+
+  button {
+    pointer-events: auto;
+  }
+}
+
+.top {
+  position: absolute;
+  z-index: 3;
+  top: calc(20px + env(safe-area-inset-top, 0px));
+  left: var(--screen-edge);
+  right: var(--screen-edge);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.bottom {
+  position: absolute;
+  z-index: 3;
+  left: var(--screen-edge);
+  right: var(--screen-edge);
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: var(--hud-stack-gap);
+}
+
+.talk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hud-stack-gap);
+
+  // Only a focus anchor between the star and the camera button, not a control.
+  &:focus {
+    outline: none;
+  }
+
+  max-width: 420px;
+}
+
+.camera {
+  align-self: center;
+}
+
+// Desktop: talk bottom left, the tray in one row bottom right.
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .top,
+  .bottom {
+    left: var(--space-6);
+    right: var(--space-6);
+  }
+
+  .bottom {
+    bottom: var(--space-6);
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+}
+
+// Free slots: invisible 44px buttons; the ring shows the easing level.
+.slot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  --focus-color: var(--candle-gold);
+}
+
+.ring {
+  width: 26px;
+  height: 26px;
+  border: 2px dashed var(--slot-faint-edge);
+  border-radius: var(--radius-pill);
+  background: var(--slot-faint-bg);
+}
+
+[data-easing='highlight'] .ring,
+[data-easing='pulse'] .ring,
+.snap .ring {
+  border: 2px solid var(--candle-gold);
+  background: var(--gold-soft);
+  box-shadow: var(--gold-ring-glow);
+}
+
+[data-easing='pulse'] .ring {
+  animation: pulse var(--t-pulse);
+}
+
+// Reduced motion: a static dashed gold outline instead of the pulse.
+@media (prefers-reduced-motion: reduce) {
+  [data-easing='pulse'] .ring {
+    outline: 3px dashed var(--candle-gold);
+    outline-offset: 3px;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--pulse-gold);
+  }
+  50% {
+    box-shadow: 0 0 0 12px var(--pulse-gold-0);
+  }
+}
+
+.tip {
+  position: absolute;
+  border: 2px dashed var(--candle-gold);
+  border-radius: 60px 60px 18px 18px;
+  background: var(--gold-wash);
+  --focus-color: var(--candle-gold);
+}
+
+.snap-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+
+  line {
+    stroke: var(--candle-gold);
+    stroke-width: 2.5;
+    stroke-dasharray: 4 5;
+    stroke-linecap: round;
+  }
+}
+
+.held {
+  position: absolute;
+  --icon-size: 46px;
+  transform: translate(-50%, -50%);
+  filter: var(--held-shadow);
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: calc(50% + 30px);
+    width: 72px;
+    height: 72px;
+    margin: -36px 0 0 -36px;
+    border-radius: var(--radius-pill);
+    background: var(--held-halo);
+    box-shadow: 0 0 0 2px var(--held-halo-edge);
+  }
+
+  &.on-slot {
+    --icon-size: 30px;
+    opacity: 0.85;
+
+    &::before {
+      display: none;
+    }
+  }
+}
+
+.ripple {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border: 2px solid var(--slot-faint-edge);
+  border-radius: var(--radius-pill);
+  animation: ripple 600ms ease-out both;
+}
+
+@keyframes ripple {
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+.veil {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  background: var(--photo-veil);
+}
+
+.photo {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 20%;
+  --polaroid-w: min(280px, 72vw, 40dvh);
+  transform: translateX(-50%) rotate(-3deg);
+  animation: develop var(--t-ui) both;
+}
+
+@keyframes develop {
+  from {
+    opacity: 0;
+  }
+}

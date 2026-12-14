@@ -1,0 +1,83 @@
+:host {
+  display: block;
+  align-self: center;
+}
+
+.tray {
+  display: grid;
+  grid-template-columns: repeat(5, var(--tray-cell-size));
+  gap: 6px;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--tray-bg);
+  box-shadow: var(--tray-shadow);
+  // Wood is dark: the focus ring goes back to gold.
+  --focus-color: var(--candle-gold);
+}
+
+// Desktop: one row of 9 in the bottom-right corner.
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .tray {
+    grid-template-columns: repeat(9, var(--tray-cell-size));
+  }
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  width: var(--tray-cell-size);
+  height: var(--tray-cell-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--tray-cell);
+  box-shadow: var(--tray-cell-edge);
+  transition:
+    transform var(--t-tap),
+    background-color var(--t-ui);
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.empty,
+.held {
+  border: 2px dashed var(--tray-empty-edge);
+  background: var(--tray-empty-bg);
+  box-shadow: none;
+}
+
+.held {
+  border-color: var(--candle-gold);
+  background: var(--gold-wash);
+}
+
+.locked {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ready {
+  --icon-size: 42px;
+  background: var(--candle-gold);
+  box-shadow: var(--glow);
+  animation: pulse var(--t-pulse);
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--pulse-gold);
+  }
+  50% {
+    box-shadow: 0 0 0 12px var(--pulse-gold-0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ready {
+    outline: 3px dashed var(--candle-gold);
+    outline-offset: 3px;
+  }
+}

@@ -1,0 +1,103 @@
+@if (showTitle()) {
+  <app-title-card [title]="t.title" [time]="state.timeOfDay()" (done)="onTitleDone()" />
+}
+
+<div class="scene" [inert]="showTitle()" (pointermove)="onPointerMove($event)">
+  <div
+    #stage
+    class="stage motion-fade"
+    [class.ready]="ready()"
+    (pointerdown)="onPointerDown($event)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerCancel()"
+  ></div>
+
+  <div class="overlay" aria-hidden="true">
+    @if (snap(); as s) {
+      @if (heldAt(); as h) {
+        <svg class="snap-line">
+          <line [attr.x1]="s.x" [attr.y1]="s.y" [attr.x2]="h.x" [attr.y2]="h.y" />
+        </svg>
+      }
+    }
+    @if (ripple(); as r) {
+      @for (id of [r.id]; track id) {
+        <span class="ripple" [style.left.px]="r.x" [style.top.px]="r.y"></span>
+      }
+    }
+    @if (held(); as item) {
+      @if (heldAt(); as h) {
+        <div
+          class="held"
+          [class.on-slot]="focusedSlot() !== null"
+          [style.left.px]="h.x"
+          [style.top.px]="h.y"
+        >
+          <app-ornament-icon [kind]="item" />
+        </div>
+      }
+    }
+  </div>
+
+  <header class="top">
+    <app-timeline [current]="state.timeOfDay()" />
+    <app-menu />
+  </header>
+
+  @if (!hudCleared()) {
+    <div #bottom class="bottom">
+      <div #talk class="talk" tabindex="-1">
+        @if (hint(); as h) {
+          <app-hint-chip [text]="h" [strong]="strongHint()" />
+        }
+        <app-speech-bubble [line]="line()" />
+      </div>
+      @if (!done()) {
+        <app-ornament-tray [state]="puzzle()" (pick)="onPick($event)" />
+      } @else if (prompted()) {
+        <app-camera-button class="camera" [pulse]="photo() === null" (shoot)="takePhoto()" />
+      }
+    </div>
+  }
+
+  <!-- After the tray in DOM order: Tab goes through the box, then the free slots. -->
+  <div #slotLayer class="slots" [attr.data-easing]="easing()">
+    @for (slot of slotButtons(); track slot.index) {
+      <button
+        type="button"
+        class="slot"
+        [class.snap]="snap()?.index === slot.index"
+        [style.left.px]="slot.x"
+        [style.top.px]="slot.y"
+        [attr.aria-label]="slot.label"
+        (click)="onSlot(slot.index)"
+        (focus)="focusedSlot.set(slot.index)"
+        (blur)="focusedSlot.set(null)"
+      >
+        <span class="ring"></span>
+      </button>
+    }
+    @if (tipZone(); as tip) {
+      <button
+        type="button"
+        class="tip"
+        [style.left.px]="tip.x"
+        [style.top.px]="tip.y"
+        [style.width.px]="tip.width"
+        [style.height.px]="tip.height"
+        [attr.aria-label]="t.tip"
+        (click)="onTip()"
+      ></button>
+    }
+  </div>
+
+  @if (photo(); as p) {
+    <div class="veil" aria-hidden="true"></div>
+    <app-polaroid
+      class="photo"
+      [src]="p"
+      [caption]="t.polaroidCaption"
+      [time]="state.timeOfDay()"
+    />
+  }
+</div>

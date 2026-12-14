@@ -11,7 +11,11 @@
     }
     @case ('chapter') {
       @for (chapter of playChapter(); track chapter) {
-        <app-stub [chapter]="chapter" />
+        @if (chapter === 'ch1') {
+          <app-ch1 (failed)="sceneFailed.set(true)" />
+        } @else {
+          <app-stub [chapter]="chapter" />
+        }
       }
     }
     @case ('album') {
