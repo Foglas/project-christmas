@@ -123,6 +123,13 @@ export const TEXTS = {
     polaroidPrompt: 'Vyfoť si tu svíčku, než se setmí.',
     polaroidCaption: 'Odpoledne · světlo z Betléma',
     protectFlame: 'Chránit plamen',
+    // Aria labels from the ch2 design artifact (3c9637ef-33a6-4f1d-8330-c0b093ad038a).
+    volunteerLantern: 'Lucerna dobrovolníka',
+    nextStop: 'Další zastávka',
+    goHome: 'Vejít domů',
+    candle: 'Svíčka na příborníku',
+    /** The lives HUD, e.g. "Plamínky: 2 ze 3". */
+    lives: (n: number) => `Plamínky: ${n} ze 3`,
   },
 
   ch3a: {

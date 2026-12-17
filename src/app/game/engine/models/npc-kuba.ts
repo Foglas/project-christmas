@@ -15,8 +15,8 @@ import {
 } from 'three';
 import { NPC_PALETTE as K, flat, unlit } from '../materials';
 
-/** Procedural poses (docs/3-npc.md). `walk` and `wave` arrive with chapter 2. */
-export type KubaPose = 'idle' | 'talk' | 'give' | 'cheer';
+/** Procedural poses (docs/3-npc.md). `walk` carries a prop in one hand at his side. */
+export type KubaPose = 'idle' | 'talk' | 'give' | 'cheer' | 'walk';
 export type KubaOutfit = 'home' | 'outdoor';
 
 export interface Kuba {
@@ -64,7 +64,19 @@ const POSES: Record<KubaPose, PoseTarget> = {
     prop: new Vector3(0.48, 0.0, 0.2),
     propTilt: 0,
   },
+  walk: {
+    shoulderX: -0.12,
+    shoulderZ: 0.1,
+    elbowX: -0.25,
+    // A lantern hangs from his right hand.
+    prop: new Vector3(-0.27, 0.84, 0.1),
+    propTilt: 0,
+  },
 };
+
+/** Hip swing while walking (radians) and steps per second. */
+const STRIDE = 0.32;
+const STEP_HZ = 1.7;
 
 /** Seconds a pose blend takes (cut under reduced motion). */
 const BLEND_S = 0.35;
@@ -92,12 +104,16 @@ export function buildKuba(outfit: KubaOutfit, reducedMotion: boolean): Kuba {
   const top = outfit === 'home' ? K.sweater : K.coat;
   const topShade = outfit === 'home' ? K.sweaterShade : K.coat;
 
-  // Legs and shoes.
-  for (const side of [-1, 1]) {
-    const leg = part(new CylinderGeometry(0.075, 0.062, 0.82, 6), K.jeans, side * 0.095, 0.49, 0);
-    const shoe = part(new BoxGeometry(0.11, 0.08, 0.24), K.shoes, side * 0.1, 0.04, 0.04);
-    group.add(leg, shoe);
-  }
+  // Legs and shoes, pivoting at the hip so he can walk.
+  const hips = [-1, 1].map((side) => {
+    const hip = new Group();
+    hip.position.set(side * 0.095, 0.9, 0);
+    const leg = part(new CylinderGeometry(0.075, 0.062, 0.82, 6), K.jeans, 0, -0.41, 0);
+    const shoe = part(new BoxGeometry(0.11, 0.08, 0.24), K.shoes, side * 0.005, -0.86, 0.04);
+    hip.add(leg, shoe);
+    group.add(hip);
+    return { side, hip };
+  });
   group.add(part(new CylinderGeometry(0.17, 0.17, 0.12, 8), K.jeans, 0, 0.9, 0));
 
   // Torso (pivot at the waist, sways a little).
@@ -231,6 +247,10 @@ export function buildKuba(outfit: KubaOutfit, reducedMotion: boolean): Kuba {
       prop.position.copy(current.prop);
       prop.rotation.set(current.propTilt, 0, 0);
     }
+    const walking = pose === 'walk' && !reducedMotion;
+    for (const { side, hip } of hips) {
+      hip.rotation.x = walking ? Math.sin(poseTime * STEP_HZ * Math.PI * 2) * STRIDE * side : 0;
+    }
     if (reducedMotion) {
       head.rotation.set(0, 0, 0);
       torso.position.y = 0.92;
@@ -244,8 +264,9 @@ export function buildKuba(outfit: KubaOutfit, reducedMotion: boolean): Kuba {
       talking ? Math.sin(elapsed * 2.3) * 0.05 : 0,
     );
     const hop = pose === 'cheer' && poseTime < 1.8 ? Math.abs(Math.sin(poseTime * 7)) * 0.05 : 0;
+    const bob = walking ? Math.abs(Math.sin(poseTime * STEP_HZ * Math.PI * 2)) * 0.025 : 0;
     torso.position.y = 0.92 + breathe;
-    group.position.y = hop;
+    group.position.y = hop + bob;
   };
 
   return {
