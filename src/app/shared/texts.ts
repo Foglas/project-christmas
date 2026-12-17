@@ -88,6 +88,22 @@ export const TEXTS = {
     done: 'Je nádherný. Nejhezčí, jaký jsme kdy měli.',
     polaroidPrompt: 'Tohle si musíš vyfotit!',
     polaroidCaption: 'Ráno · náš stromek',
+    // Aria labels from the ch1 design artifact (cde61c55-2d88-4133-9760-303850731c5c).
+    box: 'Krabice s ozdobami',
+    ornaments: {
+      red: 'Červená baňka',
+      gold: 'Zlatá baňka',
+      heart: 'Perníkové srdce',
+      straw: 'Slaměná hvězda',
+      bird: 'Skleněný ptáček',
+      cane: 'Cukrová hůlka',
+      cone: 'Šiška',
+      bell: 'Zvoneček',
+      star: 'Hvězda',
+    },
+    /** Free slot button, 1-based, e.g. "Místo na stromku 3". */
+    slot: (n: number) => `Místo na stromku ${n}`,
+    tip: 'Špička stromku',
   },
 
   ch2: {

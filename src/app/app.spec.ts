@@ -2,6 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { GameStateService, PLACEHOLDER_POLAROID, SAVE_KEY } from './game/game-state.service';
 import { ALBUM_PHOTO_MS } from './reward/album/album';
+import { DONE_LINE_MS, POLAROID_HOLD_MS } from './scenes/ch1/ch1';
+import { ORNAMENTS } from './scenes/ch1/ch1-puzzle';
+import { CH1_SCENE_LOADER, Ch1Scene, Ch1SceneFactory } from './scenes/ch1/ch1-scene.types';
 import { LOADING_MS } from './scenes/loading/loading';
 import { TITLE_CARD_MS } from './shared/hud/title-card';
 import { REWARD_URL } from './shared/config';
@@ -41,9 +44,38 @@ function click(label: string): void {
   render();
 }
 
+/** Minimal ch1 3D stand-in: 12 visible slots, every tap misses, capture works. */
+function fakeCh1Scene(): Ch1Scene {
+  const noop = () => undefined;
+  return {
+    view: () => ({
+      slots: Array.from({ length: 12 }, (_, i) => ({ x: 60 + i * 20, y: 300, visible: true })),
+      tip: { x: 130, y: 80, width: 120, height: 140 },
+    }),
+    onViewChange: noop,
+    hitTest: () => ({ zone: 'outside', distances: [] }),
+    look: noop,
+    lookStart: noop,
+    lookEnd: noop,
+    placeOrnament: noop,
+    placeStar: noop,
+    setInBox: noop,
+    lightsOn: noop,
+    pose: noop,
+    capture: () => 'data:image/jpeg;base64,AAAA',
+    dispose: noop,
+  };
+}
+
+/** The 3D chunk is replaced by a fake scene (jsdom has no WebGL). */
+let ch1Loader: () => Promise<Ch1SceneFactory>;
+
 function create(): void {
   TestBed.resetTestingModule();
-  TestBed.configureTestingModule({ imports: [App] });
+  TestBed.configureTestingModule({
+    imports: [App],
+    providers: [{ provide: CH1_SCENE_LOADER, useValue: () => ch1Loader() }],
+  });
   fixture = TestBed.createComponent(App);
   render();
 }
@@ -71,6 +103,7 @@ describe('App', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.useFakeTimers();
+    ch1Loader = () => Promise.resolve(() => fakeCh1Scene());
   });
 
   afterEach(() => {
@@ -88,25 +121,37 @@ describe('App', () => {
   describe('with WebGL', () => {
     beforeEach(withWebGL);
 
-    it('plays intro -> 4 chapter stubs -> album -> letter', () => {
+    it('plays intro -> ch1 -> 3 chapter stubs -> album -> letter', async () => {
       create();
       click(TEXTS.intro.start);
       expect(host().querySelector('app-loading')).not.toBeNull();
       expect(text()).toContain(TEXTS.intro.loading);
 
       advance(LOADING_MS);
-      expect(host().querySelector('app-title-card')).not.toBeNull();
+      await vi.advanceTimersByTimeAsync(0); // the 3D chunk loads behind the title card
+      render();
+      expect(host().querySelector('app-ch1')).not.toBeNull();
+      expect(host().querySelector('app-title-card')?.textContent).toContain('Zdobíme stromek');
       expect(host().getAttribute('data-time')).toBe('rano');
       advance(TITLE_CARD_MS);
       expect(host().querySelector('app-title-card')).toBeNull();
-      expect(text()).toContain(TEXTS.ch1.title);
-      expect(document.activeElement?.getAttribute('aria-label')).toBe(TEXTS.hud.camera);
+      expect(text()).toContain(TEXTS.ch1.npcArrival);
+      expect(document.activeElement?.getAttribute('aria-label')).toBe(TEXTS.ch1.ornaments.red);
 
+      // Chapter 1, keyboard style: each ornament onto a slot, then the star.
+      ORNAMENTS.forEach((o, i) => {
+        click(TEXTS.ch1.ornaments[o]);
+        click(TEXTS.ch1.slot(i + 1));
+      });
+      click(TEXTS.ch1.tip);
+      expect(text()).toContain(TEXTS.ch1.done);
+      advance(DONE_LINE_MS);
+      expect(document.activeElement?.getAttribute('aria-label')).toBe(TEXTS.hud.camera);
       click(TEXTS.hud.camera);
       expect(host().querySelector('app-polaroid')?.textContent).toContain(
         TEXTS.ch1.polaroidCaption,
       );
-      click(TEXTS.dev.finish); // ch1 -> ch2
+      advance(POLAROID_HOLD_MS); // ch1 -> ch2
       advance(TITLE_CARD_MS);
       expect(host().getAttribute('data-time')).toBe('odpoledne');
       click(TEXTS.dev.finish); // ch2 -> 3a
@@ -120,7 +165,9 @@ describe('App', () => {
       click(TEXTS.dev.finish); // 3b -> ch4
       advance(TITLE_CARD_MS);
       expect(host().getAttribute('data-time')).toBe('noc');
-      expect(TestBed.inject(GameStateService).polaroids()[3]).toBe(PLACEHOLDER_POLAROID);
+      const polaroids = TestBed.inject(GameStateService).polaroids();
+      expect(polaroids[0]).toMatch(/^data:image\/jpeg/); // the real ch1 capture
+      expect(polaroids[3]).toBe(PLACEHOLDER_POLAROID);
       click(TEXTS.dev.finish); // gifts -> album
 
       expect(host().querySelector('app-album')).not.toBeNull();
@@ -146,6 +193,30 @@ describe('App', () => {
       expect(link.getAttribute('href')).toBe(REWARD_URL);
       expect(link.target).toBe('_blank');
       expect(link.rel).toContain('noopener');
+    });
+
+    it('falls back to the letter when the ch1 3D scene fails', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      ch1Loader = () => Promise.reject(new Error('chunk failed'));
+      save({ chapter: 'ch1' });
+      create();
+      advance(LOADING_MS);
+      await vi.advanceTimersByTimeAsync(0);
+      render();
+      expect(host().querySelector('app-ch1')).toBeNull();
+      expect(text()).toContain(TEXTS.intro.no3d);
+      click(TEXTS.intro.openLetter);
+      expect(host().querySelector('app-letter')).not.toBeNull();
+    });
+
+    it('a refresh mid-ch1 restarts ch1 from its start', async () => {
+      save({ chapter: 'ch1' });
+      create();
+      advance(LOADING_MS);
+      await vi.advanceTimersByTimeAsync(0);
+      advance(TITLE_CARD_MS);
+      expect(text()).toContain(TEXTS.ch1.npcArrival);
+      expect(host().querySelectorAll('app-ornament-tray button')).toHaveLength(9);
     });
 
     it('resumes a refresh at the start of the saved chapter', () => {

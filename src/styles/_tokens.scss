@@ -122,6 +122,42 @@
   --seal-mark: #f3c9b8;
   --pulse-red: rgba(184, 50, 58, 0.55);
   --pulse-red-0: rgba(184, 50, 58, 0);
+
+  // Chapter 1 (artifact cde61c55-2d88-4133-9760-303850731c5c): ornament box tray,
+  // slot rings over the tree, the held ornament and the 2D ornament icons.
+  // The 3D scene mirrors the scene colours in SCENE_PALETTE (game/engine/materials.ts).
+  --tray-bg: linear-gradient(180deg, var(--wood-light), var(--wood-warm));
+  --tray-shadow: var(--shadow-card), inset 0 2px 0 rgba(255, 255, 255, 0.18);
+  --tray-cell: var(--paper-letter);
+  --tray-cell-edge: 0 2px 0 #e3d6bd;
+  --tray-cell-size: 56px;
+  --hud-stack-gap: 10px; // between chip, bubble and tray
+  --tray-empty-edge: rgba(244, 246, 251, 0.35);
+  --tray-empty-bg: rgba(0, 0, 0, 0.12);
+  --gold-wash: rgba(255, 196, 107, 0.18); // held cell, tip zone
+  --gold-soft: rgba(255, 196, 107, 0.35); // highlighted slot
+  --gold-ring-glow: 0 0 12px rgba(255, 196, 107, 0.7);
+  --pulse-gold: rgba(255, 196, 107, 0.75);
+  --pulse-gold-0: rgba(255, 196, 107, 0);
+  --slot-faint-edge: rgba(255, 255, 255, 0.9);
+  --slot-faint-bg: rgba(255, 255, 255, 0.14);
+  --held-halo: rgba(244, 246, 251, 0.35);
+  --held-halo-edge: rgba(244, 246, 251, 0.6);
+  --held-shadow: drop-shadow(0 6px 6px rgba(10, 14, 26, 0.35));
+  --photo-veil: radial-gradient(
+    circle at 50% 45%,
+    rgba(255, 255, 255, 0.95),
+    rgba(255, 250, 240, 0.7) 70%
+  ); // behind the polaroid after the flash
+  --orn-red-shade: #7e2229;
+  --orn-gold-shade: #d99a3e;
+  --orn-cap: #c9b27a;
+  --orn-gingerbread: #b7773f;
+  --orn-straw: #e3c27a;
+  --orn-glass: #bfe3ee;
+  --orn-glass-shade: #9fd0e0;
+  --orn-cone: #7a4e2d;
+  --orn-cone-shade: #4f311b;
 }
 
 // Time of day: set `data-time` on the game root. No attribute = vecer.

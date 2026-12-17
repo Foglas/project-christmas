@@ -13,12 +13,20 @@ import { isWebGLAvailable } from './game/webgl';
 import { Album } from './reward/album/album';
 import { Letter } from './reward/letter/letter';
 import { Fallback } from './scenes/fallback/fallback';
+import { Ch1 } from './scenes/ch1/ch1';
 import { Intro } from './scenes/intro/intro';
 import { Loading } from './scenes/loading/loading';
 import { Stub } from './scenes/stub/stub';
 import { DEV_STUBS } from './shared/config';
 
 export type Screen = 'intro' | 'loading' | 'fallback' | 'chapter' | 'album' | 'letter';
+
+/** Chapters with a real scene; the rest are dev stubs until they are built. */
+const REAL_CHAPTERS: readonly PlayChapter[] = ['ch1'];
+
+export function isRealChapter(chapter: PlayChapter): boolean {
+  return REAL_CHAPTERS.includes(chapter);
+}
 
 /** `?no3d` simulates a device without WebGL while the dev stubs are on. */
 function webglAvailable(doc: Document): boolean {
@@ -32,7 +40,7 @@ function webglAvailable(doc: Document): boolean {
  */
 @Component({
   selector: 'app-root',
-  imports: [Intro, Loading, Fallback, Stub, Album, Letter],
+  imports: [Intro, Loading, Fallback, Ch1, Stub, Album, Letter],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   host: { '[attr.data-time]': 'dataTime()' },
@@ -46,15 +54,19 @@ export class App {
   private readonly webgl = webglAvailable(this.document);
   /** True while the loading screen shows (after "Začít den" or a resumed refresh). */
   protected readonly loading = signal(isPlayChapter(this.state.chapter()));
+  /** Set when a real scene's 3D fails to start: the rest of this day uses the fallback. */
+  protected readonly sceneFailed = signal(false);
 
   readonly screen = computed<Screen>(() => {
     const chapter = this.state.chapter();
     if (!isPlayChapter(chapter)) return chapter;
-    if (!this.webgl || !DEV_STUBS) return 'fallback';
+    // Real chapters always play; stub chapters only while DEV_STUBS is on.
+    const playable = isRealChapter(chapter) || DEV_STUBS;
+    if (!this.webgl || this.sceneFailed() || !playable) return 'fallback';
     return this.loading() ? 'loading' : 'chapter';
   });
 
-  /** The current chapter as a one-item list, so the stub is re-created per chapter. */
+  /** The current chapter as a one-item list, so the scene is re-created per chapter. */
   protected readonly playChapter = computed<PlayChapter[]>(() => {
     const chapter = this.state.chapter();
     return isPlayChapter(chapter) ? [chapter] : [];
@@ -81,6 +93,8 @@ export class App {
 
   protected onStart(): void {
     this.audio.unlock();
+    // A fresh day gets a fresh try at the 3D (a chunk-load blip must not cost every replay).
+    this.sceneFailed.set(false);
     this.state.startDay();
     this.loading.set(true);
   }
