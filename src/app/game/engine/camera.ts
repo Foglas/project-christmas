@@ -62,16 +62,49 @@ export function yawBounds(
   return [min, max];
 }
 
+/** Ease-in-out for camera glides (--t-glide): slow start, slow arrival. */
+export function easeInOut(t: number): number {
+  const k = MathUtils.clamp(t, 0, 1);
+  return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+}
+
+/** The signed turn from `from` to `to` the short way round, in (-π, π]. */
+export function shortestTurn(from: number, to: number): number {
+  const d = (((to - from) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI);
+  return d - Math.PI === -Math.PI ? Math.PI : d - Math.PI;
+}
+
+export interface LookCameraOptions {
+  /** Shift-lens offset as a fraction of the frame height (default 0.16: horizon above centre). */
+  shift?: number;
+  /** Far plane in metres (default 80). */
+  far?: number;
+}
+
+interface Glide {
+  fromPos: Vector3;
+  toPos: Vector3;
+  fromYaw: number;
+  turn: number;
+  fromPitch: number;
+  toPitch: number;
+  duration: number;
+  t: number;
+  limits: LookLimits;
+  subject: LookSubject | null;
+}
+
 /** Degrees of turn per CSS pixel of drag. */
 const DRAG_SPEED = MathUtils.degToRad(0.18);
-/** Shift-lens offset, as a fraction of the frame height (the horizon sits above centre). */
+/** Default shift-lens offset, as a fraction of the frame height (the horizon sits above centre). */
 const SHIFT = 0.16;
 /** Inertia decay per second (0 = none). */
 const DAMPING = 6;
 
 /**
  * Eye-level camera with clamped drag-to-look. Verticals stay vertical (no roll),
- * and the yaw range keeps the tree in reach. Under reduced motion there is no inertia.
+ * and the yaw range keeps the subject (the tree, the next hotspot) in reach. It can
+ * glide to a new viewpoint with its own limits. Under reduced motion there is no inertia.
  */
 export class LookCamera {
   readonly camera: PerspectiveCamera;
@@ -82,25 +115,76 @@ export class LookCamera {
   private dirty = true;
   private yawMin: number;
   private yawMax: number;
+  private hHalf: number;
+  private readonly shift: number;
+  private glide: Glide | null = null;
 
   constructor(
     position: Vector3,
-    private readonly limits: LookLimits,
+    private limits: LookLimits,
     private readonly reducedMotion: boolean,
-    private readonly subject: LookSubject | null = null,
+    private subject: LookSubject | null = null,
     fov = 60,
+    options: LookCameraOptions = {},
   ) {
-    this.camera = new PerspectiveCamera(fov, 1, 0.05, 80);
+    this.camera = new PerspectiveCamera(fov, 1, 0.05, options.far ?? 80);
     this.camera.position.copy(position);
     this.camera.rotation.order = 'YXZ';
+    this.shift = options.shift ?? SHIFT;
     this.yaw = limits.yaw;
     this.pitch = limits.pitch;
-    [this.yawMin, this.yawMax] = yawBounds(limits, subject, horizontalHalfFov(fov, 1));
+    this.hHalf = horizontalHalfFov(fov, 1);
+    [this.yawMin, this.yawMax] = yawBounds(limits, subject, this.hHalf);
     this.apply();
+  }
+
+  /** True while a glide between viewpoints runs (dragging is ignored meanwhile). */
+  get gliding(): boolean {
+    return this.glide !== null;
+  }
+
+  /** Cuts to a viewpoint: new position, limits and subject, looking at its base heading. */
+  setView(position: Vector3, limits: LookLimits, subject: LookSubject | null = null): void {
+    this.glide = null;
+    this.hold();
+    this.camera.position.copy(position);
+    this.limits = limits;
+    this.subject = subject;
+    this.yaw = limits.yaw;
+    this.pitch = limits.pitch;
+    [this.yawMin, this.yawMax] = yawBounds(limits, subject, this.hHalf);
+    this.turn(0, 0);
+  }
+
+  /** Glides (ease-in-out) to a viewpoint over `seconds`; 0 or less cuts. */
+  glideTo(
+    position: Vector3,
+    limits: LookLimits,
+    subject: LookSubject | null,
+    seconds: number,
+  ): void {
+    if (seconds <= 0) {
+      this.setView(position, limits, subject);
+      return;
+    }
+    this.hold();
+    this.glide = {
+      fromPos: this.camera.position.clone(),
+      toPos: position.clone(),
+      fromYaw: this.yaw,
+      turn: shortestTurn(this.yaw, limits.yaw),
+      fromPitch: this.pitch,
+      toPitch: limits.pitch,
+      duration: seconds,
+      t: 0,
+      limits,
+      subject,
+    };
   }
 
   /** Drag by (dx, dy) CSS pixels: dragging left turns right, like grabbing the view. */
   drag(dx: number, dy: number, dtMs = 16): void {
+    if (this.glide) return;
     const dYaw = -dx * DRAG_SPEED;
     const dPitch = dy * DRAG_SPEED;
     this.turn(dYaw, dPitch);
@@ -126,6 +210,7 @@ export class LookCamera {
 
   /** Advances inertia; returns true when the view changed since the last call. */
   update(dt: number): boolean {
+    if (this.glide) this.advanceGlide(dt);
     if (this.vYaw !== 0 || this.vPitch !== 0) {
       this.turn(this.vYaw * dt, this.vPitch * dt);
       const k = Math.exp(-DAMPING * dt);
@@ -151,11 +236,24 @@ export class LookCamera {
     this.camera.aspect = aspect;
     // Portrait phones: widen the vertical FOV a little so the tree and Kuba both fit.
     this.camera.fov = aspect < 0.75 ? 64 : 58;
-    this.camera.setViewOffset(width, height, 0, height * SHIFT, width, height);
+    this.camera.setViewOffset(width, height, 0, height * this.shift, width, height);
     // A narrow portrait frame allows less turning, so the subject never leaves it.
-    const hHalf = horizontalHalfFov(this.camera.fov, aspect);
-    [this.yawMin, this.yawMax] = yawBounds(this.limits, this.subject, hHalf);
-    this.turn(0, 0);
+    this.hHalf = horizontalHalfFov(this.camera.fov, aspect);
+    [this.yawMin, this.yawMax] = yawBounds(this.limits, this.subject, this.hHalf);
+    if (this.glide) this.apply();
+    else this.turn(0, 0);
+  }
+
+  private advanceGlide(dt: number): void {
+    const g = this.glide;
+    if (!g) return;
+    g.t = Math.min(g.t + dt / g.duration, 1);
+    const k = easeInOut(g.t);
+    this.camera.position.lerpVectors(g.fromPos, g.toPos, k);
+    this.yaw = g.fromYaw + g.turn * k;
+    this.pitch = MathUtils.lerp(g.fromPitch, g.toPitch, k);
+    this.apply();
+    if (g.t >= 1) this.setView(g.toPos, g.limits, g.subject);
   }
 
   private turn(dYaw: number, dPitch: number): void {

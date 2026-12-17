@@ -12,13 +12,19 @@ import {
   Mesh,
   MeshBasicMaterial,
   Object3D,
+  IcosahedronGeometry,
   PlaneGeometry,
+  PointLight,
   Points,
   PointsMaterial,
+  SphereGeometry,
+  Sprite,
+  SpriteMaterial,
   TorusGeometry,
 } from 'three';
 import type { TimeOfDay } from '../../game-state.service';
 import { SCENE_PALETTE as P, flat, unlit, vertexColored } from '../materials';
+import { glowTexture } from './tree';
 
 /** Room size (docs/design.md, "3D scale (flat)"). The floor is y = 0, the back wall z = -3. */
 export const ROOM = { width: 6, depth: 6, height: 3.4 } as const;
@@ -30,16 +36,30 @@ const WINDOW_W = 1.1;
 /** Centres (x) of the two box windows on the back wall. */
 export const WINDOW_X = [-1.55, 0.35] as const;
 
+/** The příborník (sideboard) between the windows, with the Betlémské světlo candle on it. */
+export interface Sideboard {
+  readonly group: Group;
+  /** Just above the wick: the candle hotspot and the photo's centre. */
+  readonly candleTop: Object3D;
+  lightCandle(): void;
+}
+
 export interface Flat {
   readonly group: Group;
-  /** Advances ambient motion (snow behind the windows). */
+  /** Built for every time of day except ráno (the morning camera never sees it). */
+  readonly sideboard: Sideboard | null;
+  /** Advances ambient motion (snow behind the windows, the candle flame). */
   update(dt: number): void;
 }
 
+/** Centre (x) of the příborník: between the two windows. */
+export const SIDEBOARD_X = (WINDOW_X[0] + WINDOW_X[1]) / 2;
+
 /**
  * The Prague flat's living room: herringbone parquet, cornice and rosette, two tall
- * box windows with snowy roofs outside. One model for every part of the day; only
- * `rano` (morning light) is built so far.
+ * box windows with snowy roofs outside. One model for every part of the day: `rano`
+ * (morning light) and `odpoledne` (dusk-violet light, the příborník with its candle);
+ * later times fall back to a plain warm fill until their chapters add their own.
  */
 export function buildFlat(time: TimeOfDay, reducedMotion: boolean): Flat {
   const group = new Group();
@@ -47,16 +67,22 @@ export function buildFlat(time: TimeOfDay, reducedMotion: boolean): Flat {
   group.add(parquet());
   group.add(walls());
   group.add(ceiling());
-  WINDOW_X.forEach((x) => group.add(boxWindow(x)));
-  group.add(outside());
+  WINDOW_X.forEach((x) => group.add(boxWindow(x, time)));
+  group.add(outside(time));
   const snow = snowfall();
   group.add(snow);
   lights(group, time);
+  const sideboard = time === 'rano' ? null : buildSideboard(reducedMotion);
+  if (sideboard) group.add(sideboard.group);
 
   const positions = snow.geometry.getAttribute('position') as BufferAttribute;
+  let elapsed = 0;
   return {
     group,
+    sideboard,
     update(dt: number): void {
+      elapsed += dt;
+      sideboard?.update(elapsed);
       if (reducedMotion) return;
       for (let i = 0; i < positions.count; i++) {
         let y = positions.getY(i) - dt * (0.35 + (i % 5) * 0.06);
@@ -187,7 +213,7 @@ function ceiling(): Group {
 }
 
 /** A double box window: cream inner sash, wooden outer sash, deep sill. */
-function boxWindow(x: number): Group {
+function boxWindow(x: number, time: TimeOfDay): Group {
   const g = new Group();
   const h = WINDOW_TOP - SILL;
   const cy = SILL + h / 2;
@@ -205,7 +231,7 @@ function boxWindow(x: number): Group {
   // Inner sill (a shelf) and its little snow-white top.
   g.add(box(WINDOW_W + 0.24, 0.05, 0.16, P.skirting, x, SILL + 0.01, -HALF + 0.04));
   // Morning light falling on the floor in front of the window.
-  g.add(lightPatch(x));
+  if (time === 'rano') g.add(lightPatch(x));
   g.name = 'window';
   return g;
 }
@@ -235,13 +261,14 @@ function lightPatch(x: number): Mesh {
   return mesh;
 }
 
-/** Pale sky and snowy Prague roofs, unlit, seen through the windows. */
-function outside(): Group {
+/** The sky and snowy Prague roofs, unlit, seen through the windows (pale or dusky). */
+function outside(time: TimeOfDay): Group {
   const g = new Group();
   const sky = new PlaneGeometry(40, 16, 1, 4);
   const pos = sky.getAttribute('position');
-  const top = new Color(P.skyTop);
-  const bottom = new Color(P.skyBottom);
+  const dusk = time !== 'rano';
+  const top = new Color(dusk ? P.duskWindowTop : P.skyTop);
+  const bottom = new Color(dusk ? P.duskWindowBottom : P.skyBottom);
   const colors: number[] = [];
   for (let i = 0; i < pos.count; i++) {
     const c = bottom.clone().lerp(top, (pos.getY(i) + 8) / 16);
@@ -253,7 +280,7 @@ function outside(): Group {
   g.add(skyMesh);
 
   // Houses across the street: facades in Prague pastels with snow on the roofs.
-  const haze = new Color(P.skyBottom);
+  const haze = bottom.clone();
   const tint = (c: string, k: number) => `#${new Color(c).lerp(haze, k).getHexString()}`;
   const facades = [P.pragueOchre, P.pragueSalmon, P.pragueMint, P.cornice, P.pragueOchre];
   let x = -9;
@@ -308,6 +335,15 @@ function snowfall(): Points {
 }
 
 function lights(parent: Object3D, time: TimeOfDay): void {
+  if (time === 'odpoledne') {
+    // Late afternoon: a dusk-violet fill and cool light from the windows.
+    parent.add(new HemisphereLight('#d9cce8', '#7a6688', 1.9));
+    const dusk = new DirectionalLight('#c7b6e0', 0.7);
+    dusk.position.set(-1, 3.5, -7);
+    dusk.target.position.set(0, 0, 1);
+    parent.add(dusk, dusk.target);
+    return;
+  }
   if (time !== 'rano') {
     // Later chapters add their own light rigs (večer lamp, noc tree lights).
     parent.add(new HemisphereLight(P.goldPale, P.woodWarm, 0.6));
@@ -319,4 +355,105 @@ function lights(parent: Object3D, time: TimeOfDay): void {
   sun.position.set(-2.5, 4.5, -7);
   sun.target.position.set(1, 0, 1);
   parent.add(sun, sun.target);
+}
+
+/**
+ * The příborník: a 1.2 m wooden sideboard (two drawers over a wide one, gold knobs,
+ * little feet) with a plate of cukroví, a framed photo and a white candle in a brass
+ * holder. `lightCandle()` lights the flame and a warm glow.
+ */
+function buildSideboard(reducedMotion: boolean): Sideboard & { update(elapsed: number): void } {
+  const g = new Group();
+  g.name = 'sideboard';
+  const W = 1.2;
+  const H = 0.85;
+  const D = 0.45;
+  const z = -HALF + D / 2 + 0.02;
+  const x = SIDEBOARD_X;
+  g.add(box(W, H - 0.08, D, P.woodWarm, x, 0.08 + (H - 0.08) / 2, z));
+  g.add(box(W + 0.08, 0.05, D + 0.05, P.sideboardTop, x, H + 0.025, z));
+  const front = z + D / 2 + 0.005;
+  for (const dx of [-W / 4, W / 4]) {
+    g.add(box(W / 2 - 0.08, 0.3, 0.01, P.sideboardGroove, x + dx, H - 0.22, front));
+    g.add(box(W / 2 - 0.12, 0.26, 0.012, P.woodWarm, x + dx, H - 0.22, front + 0.002));
+  }
+  g.add(box(W - 0.1, 0.36, 0.01, P.sideboardGroove, x, 0.32, front));
+  g.add(box(W - 0.14, 0.32, 0.012, P.woodWarm, x, 0.32, front + 0.002));
+  for (const [kx, ky] of [
+    [-0.06, H - 0.22],
+    [0.06, H - 0.22],
+    [0, 0.32],
+  ]) {
+    const knob = new Mesh(new SphereGeometry(0.015, 6, 4), flat(P.candleGold));
+    knob.position.set(x + kx, ky, front + 0.015);
+    g.add(knob);
+  }
+  for (const fx of [-W / 2 + 0.06, W / 2 - 0.06])
+    g.add(box(0.06, 0.08, 0.06, P.sideboardGroove, x + fx, 0.04, front - 0.05));
+  const top = H + 0.05;
+  // Cukroví on a plate, a framed photo.
+  const plate = new Mesh(new CylinderGeometry(0.12, 0.09, 0.02, 12), flat(P.cream));
+  plate.position.set(x - 0.36, top + 0.01, z);
+  g.add(plate);
+  for (const [cx, c] of [
+    [-0.03, P.berryRed],
+    [0.03, P.pineGreen],
+    [0, P.gingerbread],
+  ] as const) {
+    const cookie = new Mesh(new SphereGeometry(0.025, 6, 4), flat(c));
+    cookie.scale.y = 0.5;
+    cookie.position.set(x - 0.36 + cx, top + 0.03, z + (cx === 0 ? 0.03 : 0));
+    g.add(cookie);
+  }
+  g.add(box(0.16, 0.18, 0.02, P.snow, x + 0.36, top + 0.09, z - 0.08));
+  g.add(box(0.11, 0.12, 0.022, P.pragueOchre, x + 0.36, top + 0.09, z - 0.078));
+  // Brass holder and the candle.
+  const holder = new Mesh(new CylinderGeometry(0.03, 0.07, 0.04, 8), flat(P.brass));
+  holder.position.set(x, top + 0.02, z);
+  const candle = new Mesh(new CylinderGeometry(0.025, 0.025, 0.12, 8), flat(P.icing));
+  candle.position.set(x, top + 0.1, z);
+  const wick = box(0.004, 0.02, 0.004, P.ink, x, top + 0.17, z);
+  g.add(holder, candle, wick);
+  const flame = new Group();
+  flame.position.set(x, top + 0.19, z);
+  const outer = new Mesh(new IcosahedronGeometry(0.018, 1), unlit(P.candleGold));
+  outer.scale.set(0.8, 1.8, 0.8);
+  const core = new Mesh(new IcosahedronGeometry(0.009, 0), unlit(P.flameCore));
+  core.scale.set(0.8, 1.6, 0.8);
+  core.position.y = -0.006;
+  flame.add(outer, core);
+  const glowMat = new SpriteMaterial({
+    map: glowTexture(),
+    color: P.candleGold,
+    transparent: true,
+    opacity: 0.85,
+    blending: AdditiveBlending,
+    depthWrite: false,
+  });
+  const halo = new Sprite(glowMat);
+  halo.scale.setScalar(0.7);
+  flame.add(halo);
+  const light = new PointLight(P.candleGold, 0, 3, 1.5);
+  flame.add(light);
+  flame.visible = false;
+  g.add(flame);
+  const candleTop = new Object3D();
+  candleTop.position.set(x, top + 0.18, z);
+  g.add(candleTop);
+  let lit = false;
+  return {
+    group: g,
+    candleTop,
+    lightCandle(): void {
+      lit = true;
+      flame.visible = true;
+      light.intensity = 1.4;
+    },
+    update(elapsed: number): void {
+      if (!lit || reducedMotion) return;
+      const s = 1 + Math.sin(elapsed * 9) * 0.08 + Math.sin(elapsed * 15.3) * 0.04;
+      outer.scale.set(0.8, 1.8 * s, 0.8);
+      light.intensity = 1.3 + (s - 1) * 2;
+    },
+  };
 }

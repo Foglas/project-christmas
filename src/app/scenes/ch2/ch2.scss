@@ -1,0 +1,192 @@
+@use '../../../styles/mixins';
+
+:host,
+.scene,
+.stage,
+.spots {
+  @include mixins.screen;
+}
+
+.scene {
+  background: var(--scene-bg);
+  color: var(--hud-text);
+}
+
+// The 3D canvas fades in once the scene is built.
+.stage {
+  opacity: 0;
+  touch-action: none;
+  transition: opacity var(--t-ui);
+
+  &.ready {
+    opacity: 1;
+  }
+}
+
+.spots {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.top {
+  position: absolute;
+  z-index: 3;
+  top: calc(20px + env(safe-area-inset-top, 0px));
+  left: var(--screen-edge);
+  right: var(--screen-edge);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lives {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--hud-lives-top) + env(safe-area-inset-top, 0px));
+  left: var(--screen-edge);
+}
+
+.bottom {
+  position: absolute;
+  z-index: 3;
+  left: var(--screen-edge);
+  right: var(--screen-edge);
+  bottom: calc(var(--hud-bottom-walk) + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.talk {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: 440px;
+
+  // Only a focus anchor while she walks, not a control.
+  &:focus {
+    outline: none;
+  }
+}
+
+.act {
+  align-self: center;
+}
+
+// Desktop: talk bottom left, the hold / camera button centred.
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .top,
+  .lives,
+  .bottom {
+    left: var(--space-6);
+    right: var(--space-6);
+  }
+
+  .lives {
+    right: auto;
+  }
+
+  .bottom {
+    bottom: var(--space-6);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+  }
+
+  .act {
+    grid-column: 2;
+    margin-bottom: var(--space-2);
+  }
+}
+
+// Hotspots: 44 px+ buttons over the 3D, a glowing ground ring or a round glow.
+.spots button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  pointer-events: auto;
+  --focus-color: var(--candle-gold);
+}
+
+.mark {
+  width: 52px;
+  height: 52px;
+  border: 3px solid var(--candle-gold);
+  border-radius: var(--radius-pill);
+  background: var(--gold-wash);
+  box-shadow: var(--hotspot-glow);
+  animation: pulse var(--t-pulse);
+}
+
+.spots .ring {
+  width: 90px;
+  height: 48px;
+  margin: -24px 0 0 -45px;
+
+  .mark {
+    width: 74px;
+    height: 14px;
+    border-radius: 50%;
+    background: none;
+    box-shadow: var(--hotspot-ring);
+  }
+}
+
+.spots .door {
+  width: 136px;
+  margin-left: -68px;
+
+  .mark {
+    width: 120px;
+    height: 16px;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--pulse-gold);
+  }
+  50% {
+    box-shadow: 0 0 0 14px var(--pulse-gold-0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark {
+    outline: 3px dashed var(--candle-gold);
+    outline-offset: 4px;
+  }
+}
+
+.veil {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  background: var(--photo-veil);
+}
+
+.photo {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 20%;
+  --polaroid-w: min(280px, 72vw, 40dvh);
+  transform: translateX(-50%) rotate(2deg);
+  animation: develop var(--t-ui) both;
+}
+
+@keyframes develop {
+  from {
+    opacity: 0;
+  }
+}

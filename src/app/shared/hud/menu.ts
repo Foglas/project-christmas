@@ -4,6 +4,7 @@ import {
   ElementRef,
   Injector,
   afterNextRender,
+  computed,
   inject,
   signal,
   viewChild,
@@ -33,6 +34,8 @@ export class Menu {
   protected readonly t = TEXTS.hud;
   protected readonly open = signal(false);
   protected readonly confirming = signal(false);
+  /** True while the menu or its restart confirmation is open (timed play pauses). */
+  readonly busy = computed(() => this.open() || this.confirming());
 
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
   private readonly firstItem = viewChild<ElementRef<HTMLButtonElement>>('firstItem');

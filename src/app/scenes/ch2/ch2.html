@@ -1,0 +1,75 @@
+@if (showTitle()) {
+  <app-title-card [title]="t.title" [time]="state.timeOfDay()" (done)="onTitleDone()" />
+}
+
+<div class="scene" [inert]="showTitle()">
+  <div
+    #stage
+    class="stage motion-fade"
+    [class.ready]="ready()"
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerUp()"
+    (pointercancel)="onPointerUp()"
+  ></div>
+
+  <header class="top">
+    <app-timeline [current]="state.timeOfDay()" />
+    <app-menu />
+  </header>
+
+  @if (livesShown()) {
+    <app-lives class="lives" [lives]="lives()" [glowing]="firstLight()" />
+  }
+
+  <div class="spots">
+    @if (spot(); as s) {
+      <button
+        #spot
+        type="button"
+        [class.ring]="s.ring"
+        [class.door]="s.kind === 'door'"
+        [style.left.px]="s.x"
+        [style.top.px]="s.y"
+        [attr.aria-label]="s.label"
+        (click)="onSpot(s.kind)"
+      >
+        <span class="mark"></span>
+      </button>
+    }
+  </div>
+
+  @if (!hudCleared()) {
+    <div class="bottom">
+      <div #talk class="talk" tabindex="-1">
+        @if (hint(); as h) {
+          <app-hint-chip [text]="h" [gust]="gustHint()" />
+        }
+        @if (gustHint() && desktop) {
+          <app-hint-chip [text]="t.desktopHint" />
+        }
+        <app-speech-bubble [line]="line()" />
+      </div>
+      @if (windUp()) {
+        <app-hold-button
+          class="act"
+          [desktop]="desktop"
+          [hint]="desktop ? t.desktopHint : null"
+          (holding)="onHolding($event)"
+        />
+      } @else if (prompted()) {
+        <app-camera-button class="act" [pulse]="photo() === null" (shoot)="takePhoto()" />
+      }
+    </div>
+  }
+
+  @if (photo(); as p) {
+    <div class="veil" aria-hidden="true"></div>
+    <app-polaroid
+      class="photo"
+      [src]="p"
+      [caption]="t.polaroidCaption"
+      [time]="state.timeOfDay()"
+    />
+  }
+</div>
