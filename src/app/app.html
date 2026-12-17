@@ -13,6 +13,8 @@
       @for (chapter of playChapter(); track chapter) {
         @if (chapter === 'ch1') {
           <app-ch1 (failed)="sceneFailed.set(true)" />
+        } @else if (chapter === 'ch2') {
+          <app-ch2 (failed)="sceneFailed.set(true)" />
         } @else {
           <app-stub [chapter]="chapter" />
         }

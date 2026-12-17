@@ -158,6 +158,19 @@
   --orn-glass-shade: #9fd0e0;
   --orn-cone: #7a4e2d;
   --orn-cone-shade: #4f311b;
+
+  // Chapter 2 (artifact 3c9637ef-33a6-4f1d-8330-c0b093ad038a): lives, "Chránit plamen",
+  // hotspot rings. The 3D street mirrors its colours in SCENE_PALETTE (materials.ts).
+  --flame-off: #a49cc0; // a lost life: an outlined flame
+  --hold-height: 60px;
+  --hold-min-width: 240px;
+  --fs-hold: 18px;
+  --hold-pressed-shadow: inset 0 3px 8px rgba(43, 35, 32, 0.35), var(--glow);
+  --fs-chip-gust: 15px; // the gold gust-warning chip
+  --hotspot-ring: 0 0 0 5px rgba(255, 196, 107, 0.25), 0 0 22px rgba(255, 196, 107, 0.8);
+  --hotspot-glow: 0 0 22px rgba(255, 196, 107, 0.8);
+  --hud-lives-top: 78px; // under the timeline
+  --hud-bottom-walk: 28px;
 }
 
 // Time of day: set `data-time` on the game root. No attribute = vecer.

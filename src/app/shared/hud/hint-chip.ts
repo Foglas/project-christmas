@@ -1,9 +1,12 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-/** Instruction or hint chip above the speech bubble. `strong`: the gold-edged exact hint. */
+/**
+ * Instruction or hint chip above the speech bubble. `strong`: the gold-edged exact hint.
+ * `gust`: the solid gold wind warning (ch2).
+ */
 @Component({
   selector: 'app-hint-chip',
-  template: `<p role="status" [class.strong]="strong()">
+  template: `<p role="status" [class.strong]="strong()" [class.gust]="gust()">
     @if (strong()) {
       <span class="dot" aria-hidden="true"></span>
     }
@@ -32,6 +35,13 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       border: 2px solid var(--candle-gold);
       box-shadow: var(--glow);
     }
+    .gust {
+      background: var(--accent);
+      box-shadow: none;
+      color: var(--ink);
+      font-size: var(--fs-chip-gust);
+      font-weight: 800;
+    }
     .dot {
       flex: none;
       width: 10px;
@@ -45,4 +55,5 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export class HintChip {
   readonly text = input.required<string>();
   readonly strong = input(false);
+  readonly gust = input(false);
 }
