@@ -15,6 +15,7 @@ import { Letter } from './reward/letter/letter';
 import { Fallback } from './scenes/fallback/fallback';
 import { Ch1 } from './scenes/ch1/ch1';
 import { Ch2 } from './scenes/ch2/ch2';
+import { Ch3 } from './scenes/ch3/ch3';
 import { Intro } from './scenes/intro/intro';
 import { Loading } from './scenes/loading/loading';
 import { Stub } from './scenes/stub/stub';
@@ -23,7 +24,7 @@ import { DEV_STUBS } from './shared/config';
 export type Screen = 'intro' | 'loading' | 'fallback' | 'chapter' | 'album' | 'letter';
 
 /** Chapters with a real scene; the rest are dev stubs until they are built. */
-const REAL_CHAPTERS: readonly PlayChapter[] = ['ch1', 'ch2'];
+const REAL_CHAPTERS: readonly PlayChapter[] = ['ch1', 'ch2', 'ch3a', 'ch3b'];
 
 export function isRealChapter(chapter: PlayChapter): boolean {
   return REAL_CHAPTERS.includes(chapter);
@@ -41,7 +42,7 @@ function webglAvailable(doc: Document): boolean {
  */
 @Component({
   selector: 'app-root',
-  imports: [Intro, Loading, Fallback, Ch1, Ch2, Stub, Album, Letter],
+  imports: [Intro, Loading, Fallback, Ch1, Ch2, Ch3, Stub, Album, Letter],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   host: { '[attr.data-time]': 'dataTime()' },
@@ -67,10 +68,14 @@ export class App {
     return this.loading() ? 'loading' : 'chapter';
   });
 
-  /** The current chapter as a one-item list, so the scene is re-created per chapter. */
+  /**
+   * The current chapter as a one-item list, so the scene is re-created per chapter.
+   * 3a and 3b share one scene (`ch3a`): the table fades on to the apple without a reload.
+   */
   protected readonly playChapter = computed<PlayChapter[]>(() => {
     const chapter = this.state.chapter();
-    return isPlayChapter(chapter) ? [chapter] : [];
+    if (!isPlayChapter(chapter)) return [];
+    return [chapter === 'ch3b' ? 'ch3a' : chapter];
   });
 
   /** HUD tint: only the in-chapter screens follow the time of day. */

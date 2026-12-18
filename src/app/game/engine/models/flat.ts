@@ -39,9 +39,17 @@ export const WINDOW_X = [-1.55, 0.35] as const;
 /** The příborník (sideboard) between the windows, with the Betlémské světlo candle on it. */
 export interface Sideboard {
   readonly group: Group;
-  /** Just above the wick: the candle hotspot and the photo's centre. */
+  /** Just above the wick: the candle hotspot and the photo's centre (moves with the candle). */
   readonly candleTop: Object3D;
-  lightCandle(): void;
+  /** The candle in its brass holder, origin at its foot (ch3 carries it to the table). */
+  readonly candle: Group;
+  /** Surfaces items stand on (local to the flat): the top, and the open shelf (večer only). */
+  readonly topY: number;
+  readonly shelfY: number | null;
+  /** Centre line (z) of the top and the shelf. */
+  readonly z: number;
+  /** Lights the flame; `intensity` scales its light (the evening room needs less). */
+  lightCandle(intensity?: number): void;
 }
 
 export interface Flat {
@@ -56,10 +64,18 @@ export interface Flat {
 export const SIDEBOARD_X = (WINDOW_X[0] + WINDOW_X[1]) / 2;
 
 /**
+ * Večer: the dining table (docs/design.md, "Večer table"), 1.7 × 1.1 m with a white
+ * cloth, in front of the příborník. Her place is on the near side, Kuba's on the far side.
+ */
+export const DINING_TABLE = { x: SIDEBOARD_X, z: -1.2, width: 1.7, depth: 1.1, top: 0.76 } as const;
+
+/**
  * The Prague flat's living room: herringbone parquet, cornice and rosette, two tall
  * box windows with snowy roofs outside. One model for every part of the day: `rano`
- * (morning light) and `odpoledne` (dusk-violet light, the příborník with its candle);
- * later times fall back to a plain warm fill until their chapters add their own.
+ * (morning light), `odpoledne` (dusk-violet light, the příborník with its candle) and
+ * `vecer` (dark-blue windows with city lights, the lit floor lamp, the dining table and
+ * a wider příborník with an open shelf); `noc` falls back to a plain warm fill until
+ * its chapter adds its own.
  */
 export function buildFlat(time: TimeOfDay, reducedMotion: boolean): Flat {
   const group = new Group();
@@ -72,8 +88,12 @@ export function buildFlat(time: TimeOfDay, reducedMotion: boolean): Flat {
   const snow = snowfall();
   group.add(snow);
   lights(group, time);
-  const sideboard = time === 'rano' ? null : buildSideboard(reducedMotion);
+  const sideboard = time === 'rano' ? null : buildSideboard(reducedMotion, time === 'vecer');
   if (sideboard) group.add(sideboard.group);
+  if (time === 'vecer') {
+    group.add(diningTable());
+    group.add(floorLamp());
+  }
 
   const positions = snow.geometry.getAttribute('position') as BufferAttribute;
   let elapsed = 0;
@@ -267,8 +287,9 @@ function outside(time: TimeOfDay): Group {
   const sky = new PlaneGeometry(40, 16, 1, 4);
   const pos = sky.getAttribute('position');
   const dusk = time !== 'rano';
-  const top = new Color(dusk ? P.duskWindowTop : P.skyTop);
-  const bottom = new Color(dusk ? P.duskWindowBottom : P.skyBottom);
+  const night = time === 'vecer' || time === 'noc';
+  const top = new Color(night ? P.nightWindowTop : dusk ? P.duskWindowTop : P.skyTop);
+  const bottom = new Color(night ? P.nightWindowBottom : dusk ? P.duskWindowBottom : P.skyBottom);
   const colors: number[] = [];
   for (let i = 0; i < pos.count; i++) {
     const c = bottom.clone().lerp(top, (pos.getY(i) + 8) / 16);
@@ -289,7 +310,7 @@ function outside(time: TimeOfDay): Group {
     const w = 2.6 + ((i * 37) % 10) / 10;
     const h = 2.2 + ((i * 53) % 7) / 5;
     const z = -14 - (i % 2) * 2;
-    const k = 0.35 + (i % 2) * 0.15;
+    const k = night ? 0.7 + (i % 2) * 0.1 : 0.35 + (i % 2) * 0.15;
     const y = -1.2;
     const facade = new Mesh(
       new BoxGeometry(w, h, 0.4),
@@ -304,10 +325,16 @@ function outside(time: TimeOfDay): Group {
     roof.scale.set(1, 1, 0.5);
     roof.position.set(x + w / 2, y + h + 0.55, z);
     g.add(facade, roof);
-    // A lit window or two.
-    const win = new Mesh(new PlaneGeometry(0.28, 0.4), unlit(tint(P.candleGold, 0.3)));
+    // A lit window or two (city lights in the evening).
+    const winColor = night ? P.candleGold : tint(P.candleGold, 0.3);
+    const win = new Mesh(new PlaneGeometry(0.28, 0.4), unlit(winColor));
     win.position.set(x + w * 0.35, y + h * 0.55, z + 0.21);
     g.add(win);
+    if (night && i % 2 === 0) {
+      const win2 = new Mesh(new PlaneGeometry(0.28, 0.4), unlit(winColor));
+      win2.position.set(x + w * 0.7, y + h * 0.3, z + 0.21);
+      g.add(win2);
+    }
     x += w + 0.15;
     i++;
   }
@@ -344,8 +371,18 @@ function lights(parent: Object3D, time: TimeOfDay): void {
     parent.add(dusk, dusk.target);
     return;
   }
+  if (time === 'vecer') {
+    // Evening: a dim blue fill from the dark windows, the warm floor lamp (floorLamp())
+    // and a soft warm key on the table from the ceiling side.
+    parent.add(new HemisphereLight('#6f7aa3', '#3a2a24', 0.75));
+    const key = new DirectionalLight('#ffd9a8', 0.45);
+    key.position.set(-1, 3.2, 1.5);
+    key.target.position.set(DINING_TABLE.x, 0.7, DINING_TABLE.z);
+    parent.add(key, key.target);
+    return;
+  }
   if (time !== 'rano') {
-    // Later chapters add their own light rigs (večer lamp, noc tree lights).
+    // Later chapters add their own light rigs (noc tree lights).
     parent.add(new HemisphereLight(P.goldPale, P.woodWarm, 0.6));
     return;
   }
@@ -357,65 +394,172 @@ function lights(parent: Object3D, time: TimeOfDay): void {
   parent.add(sun, sun.target);
 }
 
+/** The večer floor lamp left of the příborník: brass pole, cream shade, warm light. */
+function floorLamp(): Group {
+  const g = new Group();
+  g.name = 'floor-lamp';
+  const x = SIDEBOARD_X - 1.3;
+  const z = -2.45;
+  const base = new Mesh(new CylinderGeometry(0.16, 0.18, 0.03, 12), flat(P.sideboardGroove));
+  base.position.set(x, 0.015, z);
+  const pole = new Mesh(new CylinderGeometry(0.015, 0.015, 1.5, 6), flat(P.brass));
+  pole.position.set(x, 0.77, z);
+  const shade = new Mesh(new CylinderGeometry(0.16, 0.26, 0.3, 12, 1, true), unlit(P.lampShade));
+  shade.position.set(x, 1.6, z);
+  const glow = new Sprite(
+    new SpriteMaterial({
+      map: glowTexture(),
+      color: P.candleGold,
+      transparent: true,
+      opacity: 0.55,
+      blending: AdditiveBlending,
+      depthWrite: false,
+    }),
+  );
+  glow.scale.setScalar(1.6);
+  glow.position.set(x, 1.55, z);
+  const light = new PointLight(P.candleGold, 3, 8, 1.2);
+  light.position.set(x, 1.5, z + 0.1);
+  g.add(base, pole, shade, glow, light);
+  return g;
+}
+
+/** The večer dining table: white cloth hanging over the edges, four wooden legs. */
+function diningTable(): Group {
+  const g = new Group();
+  g.name = 'dining-table';
+  const { x, z, width, depth, top } = DINING_TABLE;
+  const drop = 0.2;
+  g.add(box(width, 0.03, depth, P.tablecloth, x, top - 0.015, z));
+  // The cloth hangs down on all four sides.
+  g.add(box(width + 0.02, drop, 0.01, P.tableclothShade, x, top - drop / 2, z + depth / 2 + 0.005));
+  g.add(box(width + 0.02, drop, 0.01, P.tableclothShade, x, top - drop / 2, z - depth / 2 - 0.005));
+  g.add(box(0.01, drop, depth, P.tableclothShade, x - width / 2 - 0.005, top - drop / 2, z));
+  g.add(box(0.01, drop, depth, P.tableclothShade, x + width / 2 + 0.005, top - drop / 2, z));
+  const legH = top - drop;
+  for (const dx of [-1, 1])
+    for (const dz of [-1, 1])
+      g.add(
+        box(
+          0.06,
+          legH,
+          0.06,
+          P.woodWarm,
+          x + dx * (width / 2 - 0.1),
+          legH / 2,
+          z + dz * (depth / 2 - 0.1),
+        ),
+      );
+  return g;
+}
+
 /**
- * The příborník: a 1.2 m wooden sideboard (two drawers over a wide one, gold knobs,
- * little feet) with a plate of cukroví, a framed photo and a white candle in a brass
- * holder. `lightCandle()` lights the flame and a warm glow.
+ * The příborník: a wooden sideboard with gold knobs and little feet and a white
+ * candle in a brass holder. Afternoon: 1.2 m, two drawers over a wide one, with a plate
+ * of cukroví and a framed photo. Evening (`shelf`): 1.6 m, an open shelf over two
+ * drawers, the top left free for the table things. `lightCandle()` lights the flame.
  */
-function buildSideboard(reducedMotion: boolean): Sideboard & { update(elapsed: number): void } {
+function buildSideboard(
+  reducedMotion: boolean,
+  shelf: boolean,
+): Sideboard & { update(elapsed: number): void } {
   const g = new Group();
   g.name = 'sideboard';
-  const W = 1.2;
+  const W = shelf ? 1.6 : 1.2;
   const H = 0.85;
   const D = 0.45;
   const z = -HALF + D / 2 + 0.02;
   const x = SIDEBOARD_X;
-  g.add(box(W, H - 0.08, D, P.woodWarm, x, 0.08 + (H - 0.08) / 2, z));
-  g.add(box(W + 0.08, 0.05, D + 0.05, P.sideboardTop, x, H + 0.025, z));
   const front = z + D / 2 + 0.005;
-  for (const dx of [-W / 4, W / 4]) {
-    g.add(box(W / 2 - 0.08, 0.3, 0.01, P.sideboardGroove, x + dx, H - 0.22, front));
-    g.add(box(W / 2 - 0.12, 0.26, 0.012, P.woodWarm, x + dx, H - 0.22, front + 0.002));
+  const top = H + 0.05;
+  let shelfY: number | null = null;
+  if (shelf) {
+    // Carcass: back, sides, bottom block with drawers, the open shelf between.
+    const bottomH = 0.42;
+    g.add(box(W, bottomH - 0.08, D, P.woodWarm, x, 0.08 + (bottomH - 0.08) / 2, z));
+    g.add(
+      box(
+        W,
+        H - bottomH,
+        0.02,
+        P.sideboardGroove,
+        x,
+        bottomH + (H - bottomH) / 2,
+        z - D / 2 + 0.01,
+      ),
+    );
+    for (const sx of [-1, 1])
+      g.add(
+        box(
+          0.04,
+          H - bottomH,
+          D,
+          P.woodWarm,
+          x + sx * (W / 2 - 0.02),
+          bottomH + (H - bottomH) / 2,
+          z,
+        ),
+      );
+    g.add(box(W, 0.03, D, P.sideboardTop, x, bottomH + 0.015, z));
+    shelfY = bottomH + 0.03;
+    for (const dx of [-W / 4, W / 4]) {
+      g.add(box(W / 2 - 0.08, 0.28, 0.01, P.sideboardGroove, x + dx, 0.25, front));
+      g.add(box(W / 2 - 0.12, 0.24, 0.012, P.woodWarm, x + dx, 0.25, front + 0.002));
+      const knob = new Mesh(new SphereGeometry(0.015, 6, 4), flat(P.candleGold));
+      knob.position.set(x + dx, 0.25, front + 0.015);
+      g.add(knob);
+    }
+  } else {
+    g.add(box(W, H - 0.08, D, P.woodWarm, x, 0.08 + (H - 0.08) / 2, z));
+    for (const dx of [-W / 4, W / 4]) {
+      g.add(box(W / 2 - 0.08, 0.3, 0.01, P.sideboardGroove, x + dx, H - 0.22, front));
+      g.add(box(W / 2 - 0.12, 0.26, 0.012, P.woodWarm, x + dx, H - 0.22, front + 0.002));
+    }
+    g.add(box(W - 0.1, 0.36, 0.01, P.sideboardGroove, x, 0.32, front));
+    g.add(box(W - 0.14, 0.32, 0.012, P.woodWarm, x, 0.32, front + 0.002));
+    for (const [kx, ky] of [
+      [-0.06, H - 0.22],
+      [0.06, H - 0.22],
+      [0, 0.32],
+    ]) {
+      const knob = new Mesh(new SphereGeometry(0.015, 6, 4), flat(P.candleGold));
+      knob.position.set(x + kx, ky, front + 0.015);
+      g.add(knob);
+    }
+    // Cukroví on a plate, a framed photo.
+    const plate = new Mesh(new CylinderGeometry(0.12, 0.09, 0.02, 12), flat(P.cream));
+    plate.position.set(x - 0.36, top + 0.01, z);
+    g.add(plate);
+    for (const [cx, c] of [
+      [-0.03, P.berryRed],
+      [0.03, P.pineGreen],
+      [0, P.gingerbread],
+    ] as const) {
+      const cookie = new Mesh(new SphereGeometry(0.025, 6, 4), flat(c));
+      cookie.scale.y = 0.5;
+      cookie.position.set(x - 0.36 + cx, top + 0.03, z + (cx === 0 ? 0.03 : 0));
+      g.add(cookie);
+    }
+    g.add(box(0.16, 0.18, 0.02, P.snow, x + 0.36, top + 0.09, z - 0.08));
+    g.add(box(0.11, 0.12, 0.022, P.pragueOchre, x + 0.36, top + 0.09, z - 0.078));
   }
-  g.add(box(W - 0.1, 0.36, 0.01, P.sideboardGroove, x, 0.32, front));
-  g.add(box(W - 0.14, 0.32, 0.012, P.woodWarm, x, 0.32, front + 0.002));
-  for (const [kx, ky] of [
-    [-0.06, H - 0.22],
-    [0.06, H - 0.22],
-    [0, 0.32],
-  ]) {
-    const knob = new Mesh(new SphereGeometry(0.015, 6, 4), flat(P.candleGold));
-    knob.position.set(x + kx, ky, front + 0.015);
-    g.add(knob);
-  }
+  g.add(box(W + 0.08, 0.05, D + 0.05, P.sideboardTop, x, H + 0.025, z));
   for (const fx of [-W / 2 + 0.06, W / 2 - 0.06])
     g.add(box(0.06, 0.08, 0.06, P.sideboardGroove, x + fx, 0.04, front - 0.05));
-  const top = H + 0.05;
-  // Cukroví on a plate, a framed photo.
-  const plate = new Mesh(new CylinderGeometry(0.12, 0.09, 0.02, 12), flat(P.cream));
-  plate.position.set(x - 0.36, top + 0.01, z);
-  g.add(plate);
-  for (const [cx, c] of [
-    [-0.03, P.berryRed],
-    [0.03, P.pineGreen],
-    [0, P.gingerbread],
-  ] as const) {
-    const cookie = new Mesh(new SphereGeometry(0.025, 6, 4), flat(c));
-    cookie.scale.y = 0.5;
-    cookie.position.set(x - 0.36 + cx, top + 0.03, z + (cx === 0 ? 0.03 : 0));
-    g.add(cookie);
-  }
-  g.add(box(0.16, 0.18, 0.02, P.snow, x + 0.36, top + 0.09, z - 0.08));
-  g.add(box(0.11, 0.12, 0.022, P.pragueOchre, x + 0.36, top + 0.09, z - 0.078));
-  // Brass holder and the candle.
+
+  // Brass holder and the candle, in their own group so ch3 can carry them.
+  const candle = new Group();
+  candle.name = 'candle';
+  candle.position.set(x, top, z);
   const holder = new Mesh(new CylinderGeometry(0.03, 0.07, 0.04, 8), flat(P.brass));
-  holder.position.set(x, top + 0.02, z);
-  const candle = new Mesh(new CylinderGeometry(0.025, 0.025, 0.12, 8), flat(P.icing));
-  candle.position.set(x, top + 0.1, z);
-  const wick = box(0.004, 0.02, 0.004, P.ink, x, top + 0.17, z);
-  g.add(holder, candle, wick);
+  holder.position.y = 0.02;
+  const body = new Mesh(new CylinderGeometry(0.025, 0.025, 0.12, 8), flat(P.icing));
+  body.position.y = 0.1;
+  const wick = box(0.004, 0.02, 0.004, P.ink, 0, 0.17, 0);
+  candle.add(holder, body, wick);
+  g.add(candle);
   const flame = new Group();
-  flame.position.set(x, top + 0.19, z);
+  flame.position.y = 0.19;
   const outer = new Mesh(new IcosahedronGeometry(0.018, 1), unlit(P.candleGold));
   outer.scale.set(0.8, 1.8, 0.8);
   const core = new Mesh(new IcosahedronGeometry(0.009, 0), unlit(P.flameCore));
@@ -436,24 +580,30 @@ function buildSideboard(reducedMotion: boolean): Sideboard & { update(elapsed: n
   const light = new PointLight(P.candleGold, 0, 3, 1.5);
   flame.add(light);
   flame.visible = false;
-  g.add(flame);
+  candle.add(flame);
   const candleTop = new Object3D();
-  candleTop.position.set(x, top + 0.18, z);
-  g.add(candleTop);
+  candleTop.position.y = 0.18;
+  candle.add(candleTop);
   let lit = false;
+  let base = 1;
   return {
     group: g,
     candleTop,
-    lightCandle(): void {
+    candle,
+    topY: top,
+    shelfY,
+    z,
+    lightCandle(intensity = 1): void {
       lit = true;
+      base = intensity;
       flame.visible = true;
-      light.intensity = 1.4;
+      light.intensity = 1.4 * base;
     },
     update(elapsed: number): void {
       if (!lit || reducedMotion) return;
       const s = 1 + Math.sin(elapsed * 9) * 0.08 + Math.sin(elapsed * 15.3) * 0.04;
       outer.scale.set(0.8, 1.8 * s, 0.8);
-      light.intensity = 1.3 + (s - 1) * 2;
+      light.intensity = (1.3 + (s - 1) * 2) * base;
     },
   };
 }

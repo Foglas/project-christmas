@@ -171,6 +171,18 @@
   --hotspot-glow: 0 0 22px rgba(255, 196, 107, 0.8);
   --hud-lives-top: 78px; // under the timeline
   --hud-bottom-walk: 28px;
+
+  // Chapter 3 (artifact f9e63b9d-4876-4006-a1b0-5d956fc2f38f): checklist, příborník
+  // item targets, table spots, the apple. The 3D evening mirrors its colours in
+  // SCENE_PALETTE (materials.ts).
+  --checklist-row-gap: 6px;
+  --hud-checklist-top: 78px; // under the timeline
+  --item-w: 56px; // design 60, narrowed so the top row never overlaps at 360–390 px
+  --item-h: 56px;
+  --spot-size: 56px;
+  --spot-glow: 0 0 18px rgba(255, 196, 107, 0.75);
+  --swipe-trail: rgba(244, 246, 251, 0.9);
+  --apple-size: 220px;
 }
 
 // Time of day: set `data-time` on the game root. No attribute = vecer.

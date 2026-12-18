@@ -148,9 +148,25 @@ export const TEXTS = {
       plates: 'talíře',
       cutlery: 'příbory',
       glasses: 'skleničky',
-      // The scenario names only these three in Czech. Labels for the candle, the
-      // fish scale and the extra plate are settled by the ch3 design.
+      candle: 'svíčka',
+      fishScale: 'šupina',
+      extraPlate: 'talíř pro hosta',
     },
+    // Aria labels from the ch3 design artifact (f9e63b9d-4876-4006-a1b0-5d956fc2f38f).
+    items: {
+      plates: 'Talíře',
+      cutlery: 'Příbory',
+      glasses: 'Skleničky',
+      candle: 'Svíčka',
+      fishScale: 'Šupina',
+      extraPlate: 'Talíř pro hosta',
+      duck: 'Gumová kachnička',
+      remote: 'Dálkový ovladač',
+      slipper: 'Bačkora s kočkou',
+    },
+    spot: 'Položit na stůl',
+    /** A checklist row, e.g. "talíře: hotovo" / "talíře: chybí". */
+    checklistRow: (label: string, done: boolean) => `${label}: ${done ? 'hotovo' : 'chybí'}`,
   },
 
   ch3b: {
@@ -161,6 +177,7 @@ export const TEXTS = {
     star: 'Hvězdička! Celý rok zdraví a štěstí.',
     polaroidPrompt: 'Tohle musí do alba.',
     polaroidCaption: 'Večer · hvězdička pro štěstí',
+    apple: 'Jablíčko',
   },
 
   ch4: {
