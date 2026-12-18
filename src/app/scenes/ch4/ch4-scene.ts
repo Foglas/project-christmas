@@ -65,14 +65,15 @@ interface View {
 export const createCh4Scene = (host: HTMLElement, options: Ch4SceneOptions): Ch4Scene => {
   const engine = new Engine(host);
   try {
-    return build(engine, options);
+    return buildCh4Scene(engine, options);
   } catch (e) {
     engine.dispose();
     throw e;
   }
 };
 
-function build(engine: Engine, { reducedMotion, opened }: Ch4SceneOptions): Ch4Scene {
+/** Builds the scene on an engine. Exported so a spec can run it on a fake engine (no WebGL). */
+export function buildCh4Scene(engine: Engine, { reducedMotion, opened }: Ch4SceneOptions): Ch4Scene {
   const scene = engine.scene;
   scene.background = new Color(P.nightBlue);
   const camera = new PerspectiveCamera(60, 1, 0.03, 60);
@@ -172,6 +173,10 @@ function build(engine: Engine, { reducedMotion, opened }: Ch4SceneOptions): Ch4S
   };
 
   let at: { kind: 'tree' } | { kind: 'gift'; index: number } = { kind: 'tree' };
+  // Declared before engine.setCamera(): it runs the resize callback (which reads `move`) at once.
+  let clock = 0;
+  let talkUntil = -1;
+  let move: { from: View; to: View; t: number; s: number; cut: boolean } | null = null;
   let current = treeView();
   const place = (v: View) => {
     camera.position.copy(v.pos);
@@ -213,9 +218,6 @@ function build(engine: Engine, { reducedMotion, opened }: Ch4SceneOptions): Ch4S
   engine.setCamera(camera);
 
   // --- Animation ------------------------------------------------------------------------
-  let clock = 0;
-  let talkUntil = -1;
-  let move: { from: View; to: View; t: number; s: number; cut: boolean } | null = null;
 
   const startMove = (ms: number) => {
     const to = viewFor();
