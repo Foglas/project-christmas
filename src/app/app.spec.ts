@@ -9,6 +9,15 @@ import { POLAROID_HOLD_MS as CH2_POLAROID_HOLD_MS } from './scenes/ch2/ch2';
 import { fakeCh2Scene } from './scenes/ch2/ch2-scene.fake';
 import { CH2_SCENE_LOADER, Ch2SceneFactory } from './scenes/ch2/ch2-scene.types';
 import { TIMING } from './scenes/ch2/ch2-walk';
+import {
+  APPLE_FADE_MS,
+  POLAROID_HOLD_MS as CH3_POLAROID_HOLD_MS,
+  STAR_LINE_MS,
+  TABLE_DONE_MS,
+} from './scenes/ch3/ch3';
+import { CORRECT_ITEMS } from './scenes/ch3/ch3-table';
+import { fakeCh3Scene } from './scenes/ch3/ch3-scene.fake';
+import { CH3_SCENE_LOADER, Ch3SceneFactory } from './scenes/ch3/ch3-scene.types';
 import { LOADING_MS } from './scenes/loading/loading';
 import { TITLE_CARD_MS } from './shared/hud/title-card';
 import { REWARD_URL } from './shared/config';
@@ -74,6 +83,7 @@ function fakeCh1Scene(): Ch1Scene {
 /** The 3D chunks are replaced by fake scenes (jsdom has no WebGL). */
 let ch1Loader: () => Promise<Ch1SceneFactory>;
 let ch2Loader: () => Promise<Ch2SceneFactory>;
+let ch3Loader: () => Promise<Ch3SceneFactory>;
 
 function space(type: 'keydown' | 'keyup'): void {
   document.dispatchEvent(new KeyboardEvent(type, { key: ' ', code: 'Space', bubbles: true }));
@@ -110,6 +120,7 @@ function create(): void {
     providers: [
       { provide: CH1_SCENE_LOADER, useValue: () => ch1Loader() },
       { provide: CH2_SCENE_LOADER, useValue: () => ch2Loader() },
+      { provide: CH3_SCENE_LOADER, useValue: () => ch3Loader() },
     ],
   });
   fixture = TestBed.createComponent(App);
@@ -141,6 +152,7 @@ describe('App', () => {
     vi.useFakeTimers();
     ch1Loader = () => Promise.resolve(() => fakeCh1Scene());
     ch2Loader = () => Promise.resolve(() => fakeCh2Scene());
+    ch3Loader = () => Promise.resolve(() => fakeCh3Scene());
   });
 
   afterEach(() => {
@@ -158,7 +170,7 @@ describe('App', () => {
   describe('with WebGL', () => {
     beforeEach(withWebGL);
 
-    it('plays intro -> ch1 -> ch2 -> 3 chapter stubs -> album -> letter', async () => {
+    it('plays intro -> ch1 -> ch2 -> 3a -> 3b -> ch4 stub -> album -> letter', async () => {
       create();
       click(TEXTS.intro.start);
       expect(host().querySelector('app-loading')).not.toBeNull();
@@ -192,19 +204,33 @@ describe('App', () => {
       expect(host().querySelector('app-ch2')).not.toBeNull();
       expect(host().getAttribute('data-time')).toBe('odpoledne');
       await playCh2(); // ch2 -> 3a
+      expect(host().getAttribute('data-time')).toBe('vecer');
+      await vi.advanceTimersByTimeAsync(0); // the ch3 scene loads
       advance(TITLE_CARD_MS);
       expect(text()).toContain(TEXTS.ch3a.instruction);
-      expect(document.activeElement?.textContent?.trim()).toBe(TEXTS.dev.finish); // no camera
-      click(TEXTS.dev.finish); // 3a -> 3b, no title card
+      expect(document.activeElement?.getAttribute('aria-label')).toBe(TEXTS.ch3a.items.plates);
+      const ch3 = host().querySelector('app-ch3');
+      for (const item of CORRECT_ITEMS) {
+        click(TEXTS.ch3a.items[item]);
+        click(TEXTS.ch3a.spot);
+      }
+      expect(TestBed.inject(GameStateService).chapter()).toBe('ch3b'); // saved after 3a
+      advance(TABLE_DONE_MS + APPLE_FADE_MS);
+      // 3a -> 3b in the same scene: no reload, no title card.
+      expect(host().querySelector('app-ch3')).toBe(ch3);
       expect(host().querySelector('app-title-card')).toBeNull();
-      expect(document.activeElement?.getAttribute('aria-label')).toBe(TEXTS.hud.camera);
+      expect(document.activeElement?.getAttribute('aria-label')).toBe(TEXTS.ch3b.apple);
+      click(TEXTS.ch3b.apple); // Enter on the apple
+      advance(STAR_LINE_MS);
       expect(text()).toContain(TEXTS.ch3b.polaroidPrompt);
-      click(TEXTS.dev.finish); // 3b -> ch4
+      click(TEXTS.hud.camera);
+      advance(CH3_POLAROID_HOLD_MS); // 3b -> ch4
       advance(TITLE_CARD_MS);
       expect(host().getAttribute('data-time')).toBe('noc');
       const polaroids = TestBed.inject(GameStateService).polaroids();
       expect(polaroids[0]).toMatch(/^data:image\/jpeg/); // the real ch1 capture
       expect(polaroids[1]).toMatch(/^data:image\/jpeg/); // the real ch2 capture
+      expect(polaroids[2]).toMatch(/^data:image\/jpeg/); // the real ch3 capture
       expect(polaroids[3]).toBe(PLACEHOLDER_POLAROID);
       click(TEXTS.dev.finish); // gifts -> album
 
@@ -262,7 +288,8 @@ describe('App', () => {
       create();
       expect(host().querySelector('app-loading')).not.toBeNull();
       enterChapter();
-      expect(text()).toContain(TEXTS.ch3a.title);
+      expect(host().querySelector('app-ch3')).not.toBeNull();
+      expect(text()).toContain(TEXTS.ch3a.npc);
     });
 
     it('a refresh mid-ch2 restarts ch2 at the chapel', async () => {
@@ -288,11 +315,28 @@ describe('App', () => {
       expect(text()).toContain(TEXTS.intro.no3d);
     });
 
-    it('resumes at the apple once 3a is done', () => {
+    it('resumes at the apple once 3a is done', async () => {
       save({ chapter: 'ch3b' });
       create();
       enterChapter(false);
-      expect(text()).toContain(TEXTS.ch3b.polaroidPrompt);
+      await vi.advanceTimersByTimeAsync(0);
+      render();
+      expect(host().querySelector('app-ch3')).not.toBeNull();
+      expect(text()).toContain(TEXTS.ch3b.npc);
+      expect(text()).not.toContain(TEXTS.ch3a.instruction);
+      expect(control(TEXTS.ch3b.apple)).toBeTruthy();
+    });
+
+    it('falls back to the letter when the ch3 3D scene fails', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      ch3Loader = () => Promise.reject(new Error('chunk failed'));
+      save({ chapter: 'ch3b' });
+      create();
+      advance(LOADING_MS);
+      await vi.advanceTimersByTimeAsync(0);
+      render();
+      expect(host().querySelector('app-ch3')).toBeNull();
+      expect(text()).toContain(TEXTS.intro.no3d);
     });
 
     it('resumes the album at its first photo', () => {
@@ -333,7 +377,7 @@ describe('App', () => {
         expect(document.activeElement?.textContent?.trim()).toBe(TEXTS.hud.no);
         click(TEXTS.hud.no);
         expect(host().querySelector('[role="alertdialog"]')).toBeNull();
-        expect(text()).toContain(TEXTS.ch3a.title);
+        expect(text()).toContain(TEXTS.ch3a.npc);
       });
 
       it('closes the dialog on Escape and traps Tab inside it', () => {
@@ -347,7 +391,7 @@ describe('App', () => {
         dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         render();
         expect(host().querySelector('[role="alertdialog"]')).toBeNull();
-        expect(text()).toContain(TEXTS.ch3a.title);
+        expect(text()).toContain(TEXTS.ch3a.npc);
       });
 
       it('"Ano" wipes everything, the letter included', () => {

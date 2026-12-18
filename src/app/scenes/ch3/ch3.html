@@ -1,0 +1,123 @@
+@if (showTitle()) {
+  <app-title-card [title]="ta.title" [time]="state.timeOfDay()" (done)="onTitleDone()" />
+}
+
+<div class="scene" [inert]="showTitle()" (pointermove)="onPointerMove($event)">
+  <div #stage class="stage motion-fade" [class.ready]="ready()"></div>
+
+  <header class="top">
+    <app-timeline [current]="state.timeOfDay()" />
+    <app-menu />
+  </header>
+
+  @if (phase() === 'table') {
+    <app-checklist class="checklist" [rows]="rows()" />
+  }
+
+  <!-- Tab order: the příborník items, then the held item's spot, then Kuba's line. -->
+  <div class="items">
+    @for (b of itemButtons(); track b.item) {
+      <button
+        #item
+        type="button"
+        class="item"
+        [class.held]="b.held"
+        [class.glow]="b.glow"
+        [attr.data-item]="b.item"
+        [attr.aria-pressed]="b.held"
+        [style.left.px]="b.x"
+        [style.top.px]="b.y"
+        [attr.aria-label]="b.label"
+        (click)="onItem(b.item, $event)"
+      ></button>
+    }
+  </div>
+
+  <div class="spots">
+    @for (s of spotButtons(); track $index) {
+      <button
+        #spot
+        type="button"
+        class="spot"
+        [style.left.px]="s.x"
+        [style.top.px]="s.y"
+        [attr.aria-label]="s.primary ? ta.spot : null"
+        [attr.aria-hidden]="s.primary ? null : true"
+        [attr.tabindex]="s.primary ? null : -1"
+        (click)="onSpot()"
+        (focus)="onSpotFocus()"
+      >
+        <span class="ring"></span>
+      </button>
+    }
+  </div>
+
+  @if (phase() === 'apple') {
+    <div
+      class="swipe"
+      (pointerdown)="onSwipeDown($event)"
+      (pointermove)="onSwipeMove($event)"
+      (pointerup)="onSwipeUp($event)"
+      (pointercancel)="onSwipeCancel()"
+    >
+      @if (appleTarget(); as a) {
+        @if (!apple().cut) {
+          <button
+            #appleBtn
+            type="button"
+            class="apple"
+            [class.pulse]="applePulse()"
+            [style.left.px]="a.x"
+            [style.top.px]="a.y"
+            [style.width.px]="appleSize()"
+            [style.height.px]="appleSize()"
+            [attr.aria-label]="tb.apple"
+            (click)="onAppleClick($event)"
+          ></button>
+        }
+        @if (guide()) {
+          <svg class="guide" aria-hidden="true">
+            <circle [attr.cx]="a.x - a.r * 1.2" [attr.cy]="a.y" r="14" />
+            <circle class="dot" [attr.cx]="a.x - a.r * 1.2" [attr.cy]="a.y" r="4" />
+            <line
+              [attr.x1]="a.x - a.r * 1.2 + 18"
+              [attr.y1]="a.y"
+              [attr.x2]="a.x + a.r * 1.2 - 8"
+              [attr.y2]="a.y"
+            />
+            <path [attr.d]="'M' + (a.x + a.r * 1.2 - 14) + ' ' + (a.y - 14) + 'l14 14l-14 14'" />
+          </svg>
+        }
+      }
+      @if (trail()) {
+        <svg class="trail motion-fade" [class.fading]="trailFading()" aria-hidden="true">
+          <polyline [attr.points]="trailPoints()" />
+        </svg>
+      }
+    </div>
+  }
+
+  @if (!hudCleared()) {
+    <div class="bottom">
+      <div #talk class="talk" tabindex="-1">
+        @if (hint(); as h) {
+          <app-hint-chip [text]="h" [gust]="goldHint()" [strong]="strongHint()" />
+        }
+        <app-speech-bubble [line]="line()" />
+      </div>
+      @if (prompted()) {
+        <app-camera-button class="act" [pulse]="photo() === null" (shoot)="takePhoto()" />
+      }
+    </div>
+  }
+
+  @if (photo(); as p) {
+    <div class="veil" aria-hidden="true"></div>
+    <app-polaroid
+      class="photo"
+      [src]="p"
+      [caption]="tb.polaroidCaption"
+      [time]="state.timeOfDay()"
+    />
+  }
+</div>
