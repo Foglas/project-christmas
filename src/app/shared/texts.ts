@@ -2,50 +2,15 @@
 // Source of truth: docs/2-scenario.md (story and lines) and the approved design
 // artifacts in docs/design.md (UI labels and aria texts).
 
-// ============================================================================
-// PLACEHOLDERS: the author fills these in before 22 Dec 2026.
-// ============================================================================
+import { JMENO, PODPIS, VZKAZ } from './personal-texts';
 
-/** Her name or nickname in the vocative ("Dobré ráno, …!", "Milá …,"). */
-export const JMENO = '{JMÉNO}';
+// Personal placeholders (her name, gifts, letter, signature) live in
+// ./personal-texts.ts; re-exported here so callers can keep importing from texts.
+export { DAREK_1, DAREK_2, JMENO, PODPIS, VZKAZ } from './personal-texts';
+export type { Gift } from './personal-texts';
 
 /** The NPC's name in the speech bubble (settled, see docs/3-npc.md). */
 export const NPC_JMENO = 'Kuba';
-
-export interface Gift {
-  /** What it is, shown on the gift card. */
-  readonly text: string;
-  /** The NPC's line after she unwraps it. */
-  readonly npcLine: string;
-  /** WebP, at most 800 px, in public/gifts/. */
-  readonly image: string;
-  /** Alt text of the image. */
-  readonly imageAlt: string;
-}
-
-export const DAREK_1: Gift = {
-  text: '{DÁREK_1}',
-  npcLine: '{DÁREK_1: věta pro Kubu}',
-  image: 'gifts/darek-1.webp',
-  imageAlt: '{DÁREK_1}',
-};
-
-export const DAREK_2: Gift = {
-  text: '{DÁREK_2}',
-  npcLine: '{DÁREK_2: věta pro Kubu}',
-  image: 'gifts/darek-2.webp',
-  imageAlt: '{DÁREK_2}',
-};
-
-/** The personal letter. Separate paragraphs with a blank line. */
-export const VZKAZ = '{VZKAZ}';
-
-/** Signature under the letter. */
-export const PODPIS = '{PODPIS}';
-
-// ============================================================================
-// END OF PLACEHOLDERS
-// ============================================================================
 
 export const TEXTS = {
   intro: {

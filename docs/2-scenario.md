@@ -46,6 +46,8 @@ She spends one Štědrý den, from morning to night, in a cozy Prague flat with 
 
 ## Placeholders (the author fills these in)
 
+Fill them in `src/app/shared/personal-texts.ts` (except `REWARD_URL`, which stays in `config.ts`).
+
 | Key           | What                                                                                             |
 | ------------- | ------------------------------------------------------------------------------------------------ |
 | `{JMÉNO}`     | Her name or nickname, in the **vocative** (used in `Dobré ráno, {JMÉNO}!` and `Milá {JMÉNO},`)   |
