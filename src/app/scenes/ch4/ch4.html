@@ -1,0 +1,120 @@
+@if (showTitle()) {
+  <app-title-card [title]="t.title" [time]="state.timeOfDay()" (done)="onTitleDone()" />
+}
+
+<div class="scene" [inert]="showTitle()">
+  <div #stage class="stage motion-fade" [class.ready]="ready()"></div>
+
+  <header class="top">
+    <div class="lead">
+      <app-timeline [current]="state.timeOfDay()" />
+      @if (hudShown()) {
+        <app-gift-progress [opened]="openedShown()" />
+      }
+    </div>
+    <app-menu />
+  </header>
+
+  @if (ringing()) {
+    <app-ch4-bell [caption]="t.bell" />
+  }
+
+  <!-- Under the tree: only the next gift is a target (strict order). -->
+  @if (giftTarget(); as g) {
+    <button
+      #giftBtn
+      type="button"
+      class="gift"
+      [style.left.px]="g.x"
+      [style.top.px]="g.y"
+      [style.width.px]="g.width"
+      [style.height.px]="g.height"
+      [attr.aria-label]="t.gifts[gifts().gift]"
+      (click)="onGift()"
+    ></button>
+  }
+
+  <!-- The close-up: a swipe anywhere over the paper; the bow and the paper are buttons. -->
+  @if (paper(); as p) {
+    <div
+      class="swipe"
+      (pointerdown)="onSwipeDown($event)"
+      (pointermove)="onSwipeMove($event)"
+      (pointerup)="onSwipeUp($event)"
+      (pointercancel)="onSwipeCancel()"
+    >
+      @if (phase() === 'paper') {
+        <button
+          #paperBtn
+          type="button"
+          class="paper"
+          [style.left.px]="p.x"
+          [style.top.px]="p.y"
+          [style.width.px]="p.width"
+          [style.height.px]="p.height"
+          [attr.aria-label]="t.paper"
+          (keydown)="onPaperKey($event)"
+          (click)="onPaperClick($event)"
+        ></button>
+        <svg class="guide" aria-hidden="true">
+          <circle [attr.cx]="p.x - p.width * 0.42" [attr.cy]="p.y" r="14" />
+          <circle class="dot" [attr.cx]="p.x - p.width * 0.42" [attr.cy]="p.y" r="4" />
+          <line
+            [attr.x1]="p.x - p.width * 0.42 + 18"
+            [attr.y1]="p.y"
+            [attr.x2]="p.x + p.width * 0.42 - 8"
+            [attr.y2]="p.y"
+          />
+          <path [attr.d]="'M' + (p.x + p.width * 0.42 - 14) + ' ' + (p.y - 18) + 'l14 18l-14 18'" />
+        </svg>
+      }
+      @if (bowTarget(); as b) {
+        <button
+          #bowBtn
+          type="button"
+          class="bow"
+          [style.left.px]="b.x"
+          [style.top.px]="b.y"
+          [style.width.px]="b.width"
+          [style.height.px]="b.height"
+          [attr.aria-label]="t.bow"
+          (click)="onBow()"
+        ></button>
+      }
+      @if (trail()) {
+        <svg class="trail motion-fade" [class.fading]="trailFading()" aria-hidden="true">
+          <polyline [attr.points]="trailPoints()" />
+        </svg>
+      }
+    </div>
+  }
+
+  @if (hudShown()) {
+    <div class="bottom">
+      <div #talk class="talk" tabindex="-1">
+        @if (hint(); as h) {
+          <app-hint-chip [text]="h" [gust]="goldHint()" />
+        }
+        <app-speech-bubble [line]="line()" />
+      </div>
+    </div>
+  }
+
+  @if (card(); as c) {
+    <div class="veil-dark motion-fade" aria-hidden="true"></div>
+    <app-gift-card [gift]="c.gift" [label]="c.label" (next)="onNext()" />
+  }
+
+  @if (photo(); as p) {
+    <div class="veil" aria-hidden="true"></div>
+    <app-polaroid
+      class="photo"
+      [src]="p"
+      [caption]="t.polaroidCaption"
+      [time]="state.timeOfDay()"
+    />
+  }
+  @if (flashing()) {
+    <div class="flash motion-fade" aria-hidden="true"></div>
+  }
+</div>

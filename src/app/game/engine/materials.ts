@@ -121,6 +121,19 @@ export const SCENE_PALETTE = {
   boardShade: '#8e5f37',
   blade: '#dfe3ee',
   knifeHandle: '#5e3b26',
+  // Night (ch4 artifact aa729df3-12ef-45ba-8df6-cdad3a71e7ba): the gifts, the envelope.
+  nightDeep: '#141c30',
+  nightFillSky: '#3a4a78',
+  nightFillGround: '#1a120e',
+  giftInside: '#f4ead6',
+  giftInsideShade: '#d9c9a6',
+  pineShade: '#1f4334',
+  ochreShade: '#b9802f',
+  paperLetter: '#fbf6ea',
+  envelopeShade: '#e6dac4',
+  polaroidPaper: '#fbfaf6',
+  sealLight: '#d04a52',
+  sealDark: '#8f2730',
 } as const;
 
 /** NPC Kuba palette (docs/design.md, "NPC Kuba palette"). */
