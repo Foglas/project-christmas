@@ -47,6 +47,9 @@ export const PODPIS = '{PODPIS}';
 // END OF PLACEHOLDERS
 // ============================================================================
 
+/** The gifts under the tree with a card (the third one is the envelope). */
+export const GIFTS: readonly Gift[] = [DAREK_1, DAREK_2];
+
 export const TEXTS = {
   intro: {
     title: `Dobré ráno, ${JMENO}!`,
@@ -189,6 +192,14 @@ export const TEXTS = {
     tearPaper: 'A teď roztrhni papír – přejeď po něm prstem.',
     envelope: 'A poslední je obálka. Ta je jen pro tebe.',
     polaroidCaption: 'Noc · Ježíšek tu byl',
+    // Aria labels and the gift-progress HUD from the ch4 design artifact
+    // (aa729df3-12ef-45ba-8df6-cdad3a71e7ba).
+    gifts: ['Dárek 1', 'Dárek 2', 'Dárek 3 – obálka'],
+    bow: 'Mašle',
+    paper: 'Papír – roztrhnout',
+    next: 'Pokračovat',
+    /** The gift-progress HUD, e.g. "Dárky: 1 ze 3 rozbaleno". */
+    progress: (n: number) => `Dárky: ${n} ze 3 rozbaleno`,
   },
 
   album: {

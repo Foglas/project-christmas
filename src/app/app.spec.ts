@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { App } from './app';
-import { GameStateService, PLACEHOLDER_POLAROID, SAVE_KEY } from './game/game-state.service';
+import { GameStateService, SAVE_KEY } from './game/game-state.service';
 import { ALBUM_PHOTO_MS } from './reward/album/album';
 import { DONE_LINE_MS, POLAROID_HOLD_MS } from './scenes/ch1/ch1';
 import { ORNAMENTS } from './scenes/ch1/ch1-puzzle';
@@ -18,6 +18,15 @@ import {
 import { CORRECT_ITEMS } from './scenes/ch3/ch3-table';
 import { fakeCh3Scene } from './scenes/ch3/ch3-scene.fake';
 import { CH3_SCENE_LOADER, Ch3SceneFactory } from './scenes/ch3/ch3-scene.types';
+import {
+  BELL_MS,
+  ENVELOPE_MS,
+  GLIDE_MS,
+  POLAROID_HOLD_MS as CH4_POLAROID_HOLD_MS,
+  TEAR_MS,
+} from './scenes/ch4/ch4';
+import { fakeCh4Scene } from './scenes/ch4/ch4-scene.fake';
+import { CH4_SCENE_LOADER, Ch4SceneFactory } from './scenes/ch4/ch4-scene.types';
 import { LOADING_MS } from './scenes/loading/loading';
 import { TITLE_CARD_MS } from './shared/hud/title-card';
 import { REWARD_URL } from './shared/config';
@@ -84,6 +93,7 @@ function fakeCh1Scene(): Ch1Scene {
 let ch1Loader: () => Promise<Ch1SceneFactory>;
 let ch2Loader: () => Promise<Ch2SceneFactory>;
 let ch3Loader: () => Promise<Ch3SceneFactory>;
+let ch4Loader: () => Promise<Ch4SceneFactory>;
 
 function space(type: 'keydown' | 'keyup'): void {
   document.dispatchEvent(new KeyboardEvent(type, { key: ' ', code: 'Space', bubbles: true }));
@@ -121,6 +131,7 @@ function create(): void {
       { provide: CH1_SCENE_LOADER, useValue: () => ch1Loader() },
       { provide: CH2_SCENE_LOADER, useValue: () => ch2Loader() },
       { provide: CH3_SCENE_LOADER, useValue: () => ch3Loader() },
+      { provide: CH4_SCENE_LOADER, useValue: () => ch4Loader() },
     ],
   });
   fixture = TestBed.createComponent(App);
@@ -153,6 +164,7 @@ describe('App', () => {
     ch1Loader = () => Promise.resolve(() => fakeCh1Scene());
     ch2Loader = () => Promise.resolve(() => fakeCh2Scene());
     ch3Loader = () => Promise.resolve(() => fakeCh3Scene());
+    ch4Loader = () => Promise.resolve(() => fakeCh4Scene());
   });
 
   afterEach(() => {
@@ -170,7 +182,7 @@ describe('App', () => {
   describe('with WebGL', () => {
     beforeEach(withWebGL);
 
-    it('plays intro -> ch1 -> ch2 -> 3a -> 3b -> ch4 stub -> album -> letter', async () => {
+    it('plays intro -> ch1 -> ch2 -> 3a -> 3b -> ch4 -> album -> letter', async () => {
       create();
       click(TEXTS.intro.start);
       expect(host().querySelector('app-loading')).not.toBeNull();
@@ -225,14 +237,31 @@ describe('App', () => {
       expect(text()).toContain(TEXTS.ch3b.polaroidPrompt);
       click(TEXTS.hud.camera);
       advance(CH3_POLAROID_HOLD_MS); // 3b -> ch4
+      await vi.advanceTimersByTimeAsync(0); // the ch4 scene loads
       advance(TITLE_CARD_MS);
+      expect(host().querySelector('app-ch4')).not.toBeNull();
       expect(host().getAttribute('data-time')).toBe('noc');
+      expect(text()).toContain(TEXTS.ch4.bell);
+      advance(BELL_MS + CH4_POLAROID_HOLD_MS); // the automatic photo
       const polaroids = TestBed.inject(GameStateService).polaroids();
       expect(polaroids[0]).toMatch(/^data:image\/jpeg/); // the real ch1 capture
       expect(polaroids[1]).toMatch(/^data:image\/jpeg/); // the real ch2 capture
       expect(polaroids[2]).toMatch(/^data:image\/jpeg/); // the real ch3 capture
-      expect(polaroids[3]).toBe(PLACEHOLDER_POLAROID);
-      click(TEXTS.dev.finish); // gifts -> album
+      expect(polaroids[3]).toMatch(/^data:image\/jpeg/); // the automatic ch4 photo
+      // Chapter 4 by keyboard: each gift, its bow, Enter on the paper.
+      for (let i = 0; i < 3; i++) {
+        expect(document.activeElement?.getAttribute('aria-label')).toBe(TEXTS.ch4.gifts[i]);
+        click(TEXTS.ch4.gifts[i]);
+        advance(GLIDE_MS);
+        click(TEXTS.ch4.bow);
+        click(TEXTS.ch4.paper);
+        advance(TEAR_MS);
+        if (i < 2) {
+          click(TEXTS.ch4.next);
+          advance(GLIDE_MS);
+        }
+      }
+      advance(ENVELOPE_MS); // the envelope opens -> album
 
       expect(host().querySelector('app-album')).not.toBeNull();
       expect(text()).toContain(TEXTS.album.title);
@@ -336,6 +365,29 @@ describe('App', () => {
       await vi.advanceTimersByTimeAsync(0);
       render();
       expect(host().querySelector('app-ch3')).toBeNull();
+      expect(text()).toContain(TEXTS.intro.no3d);
+    });
+
+    it('resumes ch4 under the tree at the next unopened gift', async () => {
+      save({ chapter: 'ch4', giftsOpened: 1, polaroids: [null, null, null, 'placeholder'] });
+      create();
+      advance(LOADING_MS);
+      await vi.advanceTimersByTimeAsync(0);
+      render();
+      expect(host().querySelector('app-ch4')).not.toBeNull();
+      expect(text()).not.toContain(TEXTS.ch4.bell);
+      expect(control(TEXTS.ch4.gifts[1])).toBeTruthy();
+    });
+
+    it('falls back to the letter when the ch4 3D scene fails', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      ch4Loader = () => Promise.reject(new Error('chunk failed'));
+      save({ chapter: 'ch4' });
+      create();
+      advance(LOADING_MS);
+      await vi.advanceTimersByTimeAsync(0);
+      render();
+      expect(host().querySelector('app-ch4')).toBeNull();
       expect(text()).toContain(TEXTS.intro.no3d);
     });
 

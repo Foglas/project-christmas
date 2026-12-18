@@ -74,8 +74,8 @@ export const DINING_TABLE = { x: SIDEBOARD_X, z: -1.2, width: 1.7, depth: 1.1, t
  * box windows with snowy roofs outside. One model for every part of the day: `rano`
  * (morning light), `odpoledne` (dusk-violet light, the příborník with its candle) and
  * `vecer` (dark-blue windows with city lights, the lit floor lamp, the dining table and
- * a wider příborník with an open shelf); `noc` falls back to a plain warm fill until
- * its chapter adds its own.
+ * a wider příborník with an open shelf); `noc` is the same room with the lamp off, lit
+ * only by a faint moonlit fill (the tree lights and the candle come from the scene).
  */
 export function buildFlat(time: TimeOfDay, reducedMotion: boolean): Flat {
   const group = new Group();
@@ -88,12 +88,12 @@ export function buildFlat(time: TimeOfDay, reducedMotion: boolean): Flat {
   const snow = snowfall();
   group.add(snow);
   lights(group, time);
-  const sideboard = time === 'rano' ? null : buildSideboard(reducedMotion, time === 'vecer');
+  const evening = time === 'vecer' || time === 'noc';
+  const sideboard = time === 'rano' ? null : buildSideboard(reducedMotion, evening);
   if (sideboard) group.add(sideboard.group);
-  if (time === 'vecer') {
-    group.add(diningTable());
-    group.add(floorLamp());
-  }
+  if (evening) group.add(diningTable());
+  // At night the lamp is off: only the tree lights and the candle glow.
+  if (time === 'vecer') group.add(floorLamp());
 
   const positions = snow.geometry.getAttribute('position') as BufferAttribute;
   let elapsed = 0;
@@ -381,9 +381,14 @@ function lights(parent: Object3D, time: TimeOfDay): void {
     parent.add(key, key.target);
     return;
   }
-  if (time !== 'rano') {
-    // Later chapters add their own light rigs (noc tree lights).
-    parent.add(new HemisphereLight(P.goldPale, P.woodWarm, 0.6));
+  if (time === 'noc') {
+    // Night: only a faint moonlit fill from the windows; the warm light comes from the
+    // tree lights and the candle (the scene adds them).
+    parent.add(new HemisphereLight(P.nightFillSky, P.nightFillGround, 0.45));
+    const moon = new DirectionalLight(P.nightWindowBottom, 0.25);
+    moon.position.set(-1, 3.5, -7);
+    moon.target.position.set(0, 0, 1);
+    parent.add(moon, moon.target);
     return;
   }
   // Soft pink-white morning: sky fill plus a low sun through the windows.

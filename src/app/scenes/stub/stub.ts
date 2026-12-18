@@ -13,7 +13,6 @@ import {
 } from '@angular/core';
 import { AudioService } from '../../game/audio.service';
 import {
-  GIFT_COUNT,
   GameStateService,
   PLACEHOLDER_POLAROID,
   POLAROID_SLOT,
@@ -36,11 +35,14 @@ interface StubInfo {
   hint: string | null;
   /** Polaroid caption, when the chapter has a photo. */
   caption: string | null;
-  /** The player takes the photo with the camera button (ch4's is automatic). */
+  /** The player takes the photo with the camera button. */
   camera: boolean;
 }
 
-export const STUB_INFO: Record<PlayChapter, StubInfo> = {
+/** Chapters that can still show as a stub (every chapter now has a real scene). */
+export type StubChapter = Exclude<PlayChapter, 'ch4'>;
+
+export const STUB_INFO: Record<StubChapter, StubInfo> = {
   ch1: {
     title: TEXTS.ch1.title,
     titleCard: true,
@@ -73,14 +75,6 @@ export const STUB_INFO: Record<PlayChapter, StubInfo> = {
     caption: TEXTS.ch3b.polaroidCaption,
     camera: true,
   },
-  ch4: {
-    title: TEXTS.ch4.title,
-    titleCard: true,
-    line: TEXTS.ch4.npc,
-    hint: TEXTS.ch4.instruction,
-    caption: TEXTS.ch4.polaroidCaption,
-    camera: false,
-  },
 };
 
 /**
@@ -98,7 +92,7 @@ export class Stub implements OnInit {
   private readonly audio = inject(AudioService);
   protected readonly state = inject(GameStateService);
 
-  readonly chapter = input.required<PlayChapter>();
+  readonly chapter = input.required<StubChapter>();
 
   protected readonly dev = TEXTS.dev;
   protected readonly info = computed(() => STUB_INFO[this.chapter()]);
@@ -117,11 +111,6 @@ export class Stub implements OnInit {
   private readonly finishButton = viewChild.required<ElementRef<HTMLButtonElement>>('finishButton');
 
   ngOnInit(): void {
-    // Chapter 4 takes its polaroid automatically at the start.
-    const slot = this.slot();
-    if (this.chapter() === 'ch4' && slot !== undefined && !this.photo()) {
-      this.state.takePolaroid(slot, PLACEHOLDER_POLAROID);
-    }
     if (!this.showTitle()) this.focusMainControl();
   }
 
@@ -150,10 +139,6 @@ export class Stub implements OnInit {
   }
 
   protected finish(): void {
-    if (this.chapter() === 'ch4') {
-      for (let i = this.state.giftsOpened(); i < GIFT_COUNT; i++) this.state.openGift(i);
-    } else {
-      this.state.completeChapter(this.chapter());
-    }
+    this.state.completeChapter(this.chapter());
   }
 }

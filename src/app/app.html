@@ -17,8 +17,8 @@
           <app-ch2 (failed)="sceneFailed.set(true)" />
         } @else if (chapter === 'ch3a') {
           <app-ch3 (failed)="sceneFailed.set(true)" />
-        } @else {
-          <app-stub [chapter]="chapter" />
+        } @else if (chapter === 'ch4') {
+          <app-ch4 (failed)="sceneFailed.set(true)" />
         }
       }
     }

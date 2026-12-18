@@ -1,0 +1,260 @@
+@use '../../../styles/mixins';
+
+:host,
+.scene,
+.stage,
+.swipe {
+  @include mixins.screen;
+}
+
+.scene {
+  background: var(--scene-bg);
+  color: var(--hud-text);
+}
+
+// The 3D canvas fades in once the scene is built.
+.stage {
+  opacity: 0;
+  touch-action: none;
+  transition: opacity var(--t-ui);
+
+  &.ready {
+    opacity: 1;
+  }
+}
+
+.top {
+  position: absolute;
+  z-index: 4;
+  top: calc(20px + env(safe-area-inset-top, 0px));
+  left: var(--screen-edge);
+  right: var(--screen-edge);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+// Phone: the gift marker under the timeline; desktop: beside it.
+.lead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--hud-gifts-gap);
+}
+
+.bottom {
+  position: absolute;
+  z-index: 4;
+  left: var(--screen-edge);
+  right: var(--screen-edge);
+  bottom: calc(var(--hud-bottom-walk) + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+.talk {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: 440px;
+
+  // Only a focus anchor between steps, not a control.
+  &:focus {
+    outline: none;
+  }
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .top,
+  .bottom {
+    left: var(--space-6);
+    right: var(--space-6);
+  }
+
+  .bottom {
+    bottom: var(--space-6);
+  }
+
+  .lead {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-3);
+  }
+}
+
+// --- Targets -------------------------------------------------------------------------
+
+.gift,
+.bow,
+.paper {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  background: none;
+  --focus-color: var(--candle-gold);
+}
+
+// The next gift glows and pulses (a static dashed outline under reduced motion).
+.gift {
+  z-index: 3;
+  min-width: var(--gift-target-min);
+  min-height: var(--gift-target-min);
+  border-radius: var(--gift-target-radius);
+  background: var(--gift-glow);
+  animation: pulse var(--t-pulse);
+}
+
+.bow {
+  min-width: var(--bow-target-w);
+  min-height: var(--bow-target-h);
+  border-radius: var(--radius-pill);
+  background: var(--gift-glow);
+  animation: pulse var(--t-pulse);
+}
+
+.paper {
+  border-radius: var(--radius-sm);
+}
+
+.swipe {
+  z-index: 2;
+  touch-action: none;
+}
+
+.guide,
+.trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+}
+
+.guide {
+  stroke: var(--candle-gold);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  line {
+    stroke-dasharray: 1 10;
+  }
+
+  .dot {
+    fill: var(--candle-gold);
+    stroke: none;
+  }
+}
+
+.trail {
+  stroke: var(--swipe-trail);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity var(--t-ui);
+
+  &.fading {
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--pulse-gold);
+  }
+  50% {
+    box-shadow: 0 0 0 14px var(--pulse-gold-0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift,
+  .bow {
+    outline: 3px dashed var(--candle-gold);
+    outline-offset: 4px;
+  }
+}
+
+// --- The gift card -------------------------------------------------------------------
+
+.veil-dark {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  background: var(--gift-veil);
+  animation: fade-in var(--t-ui) both;
+}
+
+// --- The automatic photo -------------------------------------------------------------
+
+.veil {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  background: var(--photo-veil);
+}
+
+.photo {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 22%;
+  --polaroid-w: min(250px, 66vw, 36dvh);
+  transform: translateX(-50%) rotate(2deg);
+  animation: fade-in var(--t-ui) both;
+}
+
+.flash {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--snow);
+  pointer-events: none;
+  opacity: 0;
+  animation: flash 500ms linear both;
+}
+
+@keyframes flash {
+  0% {
+    opacity: 0;
+    animation-timing-function: ease-out;
+  }
+  16% {
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+// Reduced motion: the flash is a 30 % brighten.
+@media (prefers-reduced-motion: reduce) {
+  .flash {
+    animation: soft-flash 300ms ease-out both;
+  }
+
+  @keyframes soft-flash {
+    30% {
+      opacity: 0.3;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+}

@@ -183,6 +183,36 @@
   --spot-glow: 0 0 18px rgba(255, 196, 107, 0.75);
   --swipe-trail: rgba(244, 246, 251, 0.9);
   --apple-size: 220px;
+
+  // Chapter 4 (artifact aa729df3-12ef-45ba-8df6-cdad3a71e7ba): the bell, the gift-progress
+  // marker, gift and bow targets, the gift card. The 3D night mirrors its colours in
+  // SCENE_PALETTE (materials.ts).
+  --bell-top: 150px;
+  --bell-body: var(--prague-ochre);
+  --bell-shade: #b9802f;
+  --bell-shine: #fff3da;
+  --bell-caption-glow: 0 0 18px rgba(255, 196, 107, 0.6);
+  --hud-gifts-gap: 14px; // timeline to the gift marker (top 76 px on a phone)
+  --gift-icon-cell: 26px;
+  --gift-icon: 18px;
+  --gift-done-opacity: 0.55;
+  --gift-check: 12px; // the green check on an opened gift
+  --gift-check-offset: -3px;
+  --gift-target-min: 64px;
+  --gift-target-radius: 16px;
+  --gift-glow: radial-gradient(closest-side, rgba(255, 196, 107, 0.35), rgba(255, 196, 107, 0));
+  --bow-target-w: 120px;
+  --bow-target-h: 100px;
+  --gift-veil: rgba(7, 11, 22, 0.55); // the scene dims behind the gift card
+  --gift-card-inset: 28px;
+  --gift-card-top: 150px;
+  --gift-card-max: 380px;
+  --gift-card-gap: var(--space-3);
+  --gift-card-pad: 14px 14px 18px;
+  --fs-hand-card: 30px;
+  --lh-hand-card: 34px;
+  --gift-next-size: 56px;
+  --gift-next-icon: 24px;
 }
 
 // Time of day: set `data-time` on the game root. No attribute = vecer.
