@@ -14,7 +14,7 @@ export const NPC_JMENO = 'Kuba';
 
 export const TEXTS = {
   intro: {
-    title: `Dobré ráno, ${JMENO}!`,
+    title: `Dobré ráno, Lei!`,
     subtitle: 'Dnes je Štědrý den. Čeká nás spousta práce… a pár překvapení.',
     start: 'Začít den',
     tip: 'Tip: hra má zvuk. Ztlumit ho můžeš kdykoli vpravo nahoře.',
@@ -165,10 +165,10 @@ export const TEXTS = {
   },
 
   letter: {
-    greeting: `Milá ${JMENO},`,
+    greeting: `Milá Lei ❤️`,
     body: VZKAZ,
     signature: PODPIS,
-    openWebsite: 'Otevřít tvůj web →',
+    openWebsite: 'Otevřít opravdový dárek →',
     replay: 'Projít den znovu',
   },
 
