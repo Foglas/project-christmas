@@ -58,13 +58,14 @@ export function buildChapel(): Group {
   for (const [x, h] of windows) {
     const y = 3.4 + h / 2;
     glow.add(new PlaneGeometry(1.2, h), P.duskViolet, x, y, 0.02);
+    // Upper half-disc flat on the wall (see the front door's arch for the rotation).
     glow.add(
-      new CylinderGeometry(0.6, 0.6, 0.01, 10, 1, false, 0, Math.PI),
+      new CylinderGeometry(0.6, 0.6, 0.01, 10, 1, false, -Math.PI / 2, Math.PI),
       P.duskViolet,
       x,
       y + h / 2,
       0.02,
-      [Math.PI / 2, 0, Math.PI / 2],
+      [-Math.PI / 2, 0, 0],
     );
     glow.add(new PlaneGeometry(0.85, h - 0.3), P.candleGold, x, y - 0.1, 0.04);
   }
@@ -158,19 +159,25 @@ export function buildFrontDoor(): FrontDoor {
   }
   // Stone frame, the arched door, panels and the lit fanlight.
   lit.add(new BoxGeometry(2.3, 3.3, 0.16), P.cream, 0, 1.95, 0.02);
-  lit.add(new CylinderGeometry(1.15, 1.15, 0.16, 12, 1, false, 0, Math.PI), P.cream, 0, 3.6, 0.02, [
-    Math.PI / 2,
+  // Arch and fanlight are half-cylinders. thetaStart -PI/2 keeps the z >= 0 half, and
+  // rotating -PI/2 about X turns that half upwards and the axis onto Z, so each lies
+  // flat on the wall as an upper half-disc instead of a fin sticking into the street.
+  lit.add(
+    new CylinderGeometry(1.15, 1.15, 0.16, 12, 1, false, -Math.PI / 2, Math.PI),
+    P.cream,
     0,
-    Math.PI / 2,
-  ]);
+    3.6,
+    0.02,
+    [-Math.PI / 2, 0, 0],
+  );
   lit.add(new BoxGeometry(1.8, 3.0, 0.1), P.doorWood, 0, 1.85, 0.12);
   glow.add(
-    new CylinderGeometry(0.85, 0.85, 0.01, 10, 1, false, 0, Math.PI),
+    new CylinderGeometry(0.85, 0.85, 0.01, 10, 1, false, -Math.PI / 2, Math.PI),
     P.candleGold,
     0,
     3.4,
     0.13,
-    [Math.PI / 2, 0, Math.PI / 2],
+    [-Math.PI / 2, 0, 0],
   );
   lit.add(new BoxGeometry(1.8, 0.08, 0.06), P.doorDark, 0, 3.38, 0.18);
   lit.add(new BoxGeometry(0.05, 3.0, 0.06), P.doorDark, 0, 1.85, 0.18);
