@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { MockInstance } from 'vitest';
+import { AudioService } from '../../game/audio.service';
 import { GameStateService, PLACEHOLDER_POLAROID, SAVE_KEY } from '../../game/game-state.service';
 import { TITLE_CARD_MS } from '../../shared/hud/title-card';
 import { TEXTS } from '../../shared/texts';
@@ -9,6 +11,8 @@ import { CH2_SCENE_LOADER, Ch2Scene, Ch2SceneFactory } from './ch2-scene.types';
 
 let fixture: ComponentFixture<Ch2>;
 let scene: Ch2Scene;
+let wind: MockInstance<AudioService['wind']>;
+let outdoors: MockInstance<AudioService['setOutdoors']>;
 
 const host = () => fixture.nativeElement as HTMLElement;
 const text = () => host().textContent ?? '';
@@ -74,6 +78,8 @@ describe('Ch2', () => {
       }),
     );
     vi.useFakeTimers();
+    wind = vi.spyOn(AudioService.prototype, 'wind');
+    outdoors = vi.spyOn(AudioService.prototype, 'setOutdoors');
     scene = fakeCh2Scene(() => vi.fn());
     await create(() => Promise.resolve(() => scene));
   });
@@ -217,6 +223,51 @@ describe('Ch2', () => {
   it('disposes the 3D scene when it leaves', () => {
     fixture.destroy();
     expect(scene.dispose).toHaveBeenCalled();
+  });
+
+  it('is outdoors for the walk (no music box) and back indoors at the front door', () => {
+    expect(outdoors.mock.calls).toEqual([[true]]);
+    press(TEXTS.ch2.volunteerLantern);
+    advance(TIMING.lit + 100);
+    for (const lead of [TIMING.settle, TIMING.tram, TIMING.settle]) {
+      press(TEXTS.ch2.nextStop);
+      surviveGust(TIMING.glide + lead + 100);
+    }
+    expect(outdoors.mock.calls).toEqual([[true]]);
+    press(TEXTS.ch2.nextStop); // front door
+    advance(TIMING.glide + 100);
+    expect(text()).toContain(TEXTS.ch2.frontDoor);
+    expect(outdoors.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it('the wind rises at each warning, peaks in the gust and calms after it', () => {
+    press(TEXTS.ch2.volunteerLantern);
+    advance(TIMING.lit + 100);
+    press(TEXTS.ch2.nextStop);
+    advance(TIMING.glide + TIMING.settle + 100);
+    expect(wind.mock.calls).toEqual([['warning']]);
+    space('keydown');
+    advance(TIMING.warning);
+    expect(wind.mock.calls).toEqual([['warning'], ['gust']]);
+    advance(TIMING.gust + 100);
+    space('keyup');
+    expect(wind.mock.calls).toEqual([['warning'], ['gust'], ['calm']]);
+  });
+
+  it('losing all lives calms the wind for the relight; leaving calms it too', () => {
+    press(TEXTS.ch2.volunteerLantern);
+    advance(TIMING.lit + 100);
+    for (const lead of [TIMING.settle, TIMING.tram]) {
+      press(TEXTS.ch2.nextStop);
+      advance(TIMING.glide + lead + TIMING.warning + TIMING.gust + 200);
+    }
+    press(TEXTS.ch2.nextStop); // Týn corner: the last life goes
+    advance(TIMING.glide + TIMING.settle + TIMING.warning + 100);
+    expect(text()).toContain(TEXTS.ch2.allLivesLost);
+    expect(wind).toHaveBeenLastCalledWith('calm');
+    wind.mockClear();
+    fixture.destroy();
+    expect(wind).toHaveBeenCalledWith('calm');
   });
 });
 
