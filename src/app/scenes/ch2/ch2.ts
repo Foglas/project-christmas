@@ -173,6 +173,8 @@ export class Ch2 {
   private readonly timers = new Set<ReturnType<typeof setTimeout>>();
 
   constructor() {
+    // The street walk is outdoors: the music box fades out until she is at the door.
+    this.audio.setOutdoors(true);
     afterNextRender(() => void this.loadScene());
 
     // Her flame follows the walk (lit, steadied while held, trembling after a lost life).
@@ -193,6 +195,8 @@ export class Ch2 {
     this.destroyRef.onDestroy(() => {
       this.destroyed = true;
       clearInterval(this.clock);
+      this.audio.wind('calm');
+      this.audio.setOutdoors(false);
       this.timers.forEach(clearTimeout);
       this.scene?.dispose();
       this.scene = null;
@@ -310,6 +314,8 @@ export class Ch2 {
         break;
       case 'arrived':
         scene?.pose(event.at === 'door' || event.at === 'home' ? 'talk' : 'idle');
+        // The music box comes back as they reach the front door.
+        if (event.at === 'door') this.audio.setOutdoors(false);
         break;
       case 'tram':
         scene?.passTram();
@@ -318,17 +324,20 @@ export class Ch2 {
         break;
       case 'warning':
         scene?.setWind('warning');
-        this.audio.play('wind');
+        this.audio.wind('warning');
         break;
       case 'gust':
         scene?.setWind('gust');
+        this.audio.wind('gust');
         break;
       case 'relight':
         scene?.setWind('calm');
+        this.audio.wind('calm');
         scene?.pose('give');
         break;
       case 'gustEnd':
         scene?.setWind('calm');
+        this.audio.wind('calm');
         scene?.pose('talk');
         break;
       case 'lostLife':

@@ -2,7 +2,7 @@
 
 > **Define in this order:** step 1 is Look and mood plus Time of day; step 2 is Scenes; step 6 is Palette and HUD (fine-tune only, on the design pages).
 
-> **Status:** Look and mood, Palette, Time of day and HUD are **approved** (2026-12-12) through the style guide artifact in `docs/design.md`, which is the visual source of truth. Scenes, Camera, Polaroids, Audio, Tech and Assets are still **draft**: they are settled per feature.
+> **Status:** Look and mood, Palette, Time of day and HUD are **approved** (2026-12-12) through the style guide artifact in `docs/design.md`, which is the visual source of truth. Audio is **settled** (2026-12-18). Scenes, Camera, Polaroids, Tech and Assets are still **draft**: they are settled per feature.
 
 ## Look and mood
 
@@ -89,16 +89,21 @@ The HUD follows the time of day through `data-time` on the game root: light fros
 - The frame is cropped to a square and gets a white polaroid frame and a handwritten caption.
 - The album holds 4 photos. It is shown inside the gift-3 envelope, before the letter.
 
-## Audio (optional, small)
+## Audio
 
+> **Status:** settled (2026-12-18).
+
+- **All sounds are synthesised in WebAudio** (`src/app/game/audio/synth.ts`). There are no audio files, no licences to check and nothing in the initial bundle.
 - Sounds:
-  - a soft music-box loop;
-  - the shutter click;
-  - wind;
-  - the tram bell;
-  - the little bell (zvoneček);
-  - paper tearing.
-- Nothing plays before the first tap on `Začít den`. A mute toggle is always available.
+  - a soft music-box loop: _Tichá noc_ (Franz Xaver Gruber, 1818, public domain), slow and high, each note a sine with soft 2nd and 4th partials;
+  - the shutter click: two short noise clicks (mirror slap and shutter);
+  - wind: looped noise through a swept band-pass; it rises at the gust warning, peaks in the gust and fades after it;
+  - the tram bell: a metallic "ding-ding" over a low rumble;
+  - the little bell (zvoneček): two strikes of inharmonic partials, when chapter 4 starts;
+  - paper tearing: crackly band-passed noise (for the real chapter 4).
+- **The music box plays indoors only:** ch1, ch3a/3b, ch4, the album and the letter. It fades out for the ch2 street walk and fades back in at the front door.
+- Levels: music box about 0.12, one-shots about 0.35–0.5, wind up to about 0.3, through a gentle compressor.
+- Nothing plays before the first tap on `Začít den` (or the first tap after a resumed session). A mute toggle is always available; mute fades in about 80 ms and stops the music loop. Sound pauses while the tab is hidden.
 
 ## Tech
 
