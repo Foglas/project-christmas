@@ -2,12 +2,12 @@
 // Source of truth: docs/2-scenario.md (story and lines) and the approved design
 // artifacts in docs/design.md (UI labels and aria texts).
 
-// ============================================================================
-// PLACEHOLDERS: the author fills these in before 22 Dec 2026.
-// ============================================================================
+import { JMENO, PODPIS, VZKAZ } from './personal-texts';
 
-/** Her name or nickname in the vocative ("Dobré ráno, …!", "Milá …,"). */
-export const JMENO = '{JMÉNO}';
+// Personal placeholders (her name, gifts, letter, signature) live in
+// ./personal-texts.ts; re-exported here so callers can keep importing from texts.
+export { DAREK_1, DAREK_2, JMENO, PODPIS, VZKAZ } from './personal-texts';
+export type { Gift } from './personal-texts';
 
 /** The NPC's name in the speech bubble (settled, see docs/3-npc.md). */
 export const NPC_JMENO = 'Kuba';
@@ -52,7 +52,7 @@ export const GIFTS: readonly Gift[] = [DAREK_1, DAREK_2];
 
 export const TEXTS = {
   intro: {
-    title: `Dobré ráno, ${JMENO}!`,
+    title: `Dobré ráno, Lei!`,
     subtitle: 'Dnes je Štědrý den. Čeká nás spousta práce… a pár překvapení.',
     start: 'Začít den',
     tip: 'Tip: hra má zvuk. Ztlumit ho můžeš kdykoli vpravo nahoře.',
@@ -211,10 +211,10 @@ export const TEXTS = {
   },
 
   letter: {
-    greeting: `Milá ${JMENO},`,
+    greeting: `Milá Lei ❤️`,
     body: VZKAZ,
     signature: PODPIS,
-    openWebsite: 'Otevřít tvůj web →',
+    openWebsite: 'Otevřít opravdový dárek →',
     replay: 'Projít den znovu',
   },
 
