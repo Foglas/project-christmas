@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="Ikona hry Štědrý den (malá varianta)">
+<rect x="0" y="0" width="1024" height="1024" rx="120" fill="#1d2a44"/>
+<rect x="212" y="150" width="600" height="724" rx="20" fill="#fbfaf6"/>
+<rect x="262" y="200" width="500" height="500" rx="6" fill="#26365a"/>
+<polygon points="512,290 330,640 694,640" fill="#2f5d46"/>
+<circle cx="512" cy="280" r="46" fill="#ffc46b"/>
+<circle cx="512" cy="790" r="34" fill="#b8323a"/>
+</svg>

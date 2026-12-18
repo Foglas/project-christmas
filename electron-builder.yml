@@ -1,0 +1,44 @@
+# Desktop packaging. See docs/deployment.md.
+appId: cz.christmas.stedryden
+productName: Štědrý den
+# The file name stays ASCII; the window, dock and taskbar show productName.
+artifactName: Stedry-den-${version}-${os}.${ext}
+copyright: Christmas gift
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - electron/**
+  - dist/christmas-gift/browser/**
+  - package.json
+  # Angular, three.js etc. are already bundled by ng build; ship no node_modules.
+  - '!node_modules/**'
+asar: true
+npmRebuild: false
+# Ship only the Czech and English Chromium locales.
+electronLanguages:
+  - cs
+  - en-US
+
+win:
+  target:
+    - target: portable
+      arch:
+        - x64
+  icon: build/icon.ico
+
+mac:
+  target:
+    - target: dmg
+      arch:
+        - universal
+  icon: build/icon.png
+  category: public.app-category.games
+  identity: '-'
+  hardenedRuntime: false
+  notarize: false
+
+dmg:
+  title: Štědrý den

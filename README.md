@@ -36,6 +36,10 @@ ng build
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
+## Desktop app
+
+The game is also packaged as an Electron app (Windows portable `.exe`, macOS `.dmg`). Run it locally with `npm run desktop`. Build commands, the pre-release checklist and first-run notes are in [docs/deployment.md](docs/deployment.md).
+
 ## Running unit tests
 
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
