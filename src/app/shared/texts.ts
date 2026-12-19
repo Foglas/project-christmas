@@ -1,53 +1,27 @@
-// All player-facing Czech strings, kept in one place for proofreading.
-// Source of truth: docs/2-scenario.md (story and lines) and the approved design
-// artifacts in docs/design.md (UI labels and aria texts).
 
-import { JMENO, PODPIS, VZKAZ } from './personal-texts';
+import {
+  DAREK_1,
+  DAREK_2,
+  VZKAZ,
+  PODPIS,
+} from './personal-texts';
 
-// Personal placeholders (her name, gifts, letter, signature) live in
-// ./personal-texts.ts; re-exported here so callers can keep importing from texts.
-export { DAREK_1, DAREK_2, JMENO, PODPIS, VZKAZ } from './personal-texts';
+// Re-export personal content so existing callers can keep importing from texts.
+export {
+  DAREK_1,
+  DAREK_2,
+  JMENO,
+  PODPIS,
+  VZKAZ,
+} from './personal-texts';
+
 export type { Gift } from './personal-texts';
+import type { Gift } from './personal-texts';
 
-/** The NPC's name in the speech bubble (settled, see docs/3-npc.md). */
+/** The NPC's name in the speech bubble. */
 export const NPC_JMENO = 'Kuba';
 
-export interface Gift {
-  /** What it is, shown on the gift card. */
-  readonly text: string;
-  /** The NPC's line after she unwraps it. */
-  readonly npcLine: string;
-  /** WebP, at most 800 px, in public/gifts/. */
-  readonly image: string;
-  /** Alt text of the image. */
-  readonly imageAlt: string;
-}
-
-export const DAREK_1: Gift = {
-  text: '{DÁREK_1}',
-  npcLine: '{DÁREK_1: věta pro Kubu}',
-  image: 'gifts/darek-1.webp',
-  imageAlt: '{DÁREK_1}',
-};
-
-export const DAREK_2: Gift = {
-  text: '{DÁREK_2}',
-  npcLine: '{DÁREK_2: věta pro Kubu}',
-  image: 'gifts/darek-2.webp',
-  imageAlt: '{DÁREK_2}',
-};
-
-/** The personal letter. Separate paragraphs with a blank line. */
-export const VZKAZ = '{VZKAZ}';
-
-/** Signature under the letter. */
-export const PODPIS = '{PODPIS}';
-
-// ============================================================================
-// END OF PLACEHOLDERS
-// ============================================================================
-
-/** The gifts under the tree with a card (the third one is the envelope). */
+/** The gifts under the tree. */
 export const GIFTS: readonly Gift[] = [DAREK_1, DAREK_2];
 
 export const TEXTS = {
@@ -65,7 +39,12 @@ export const TEXTS = {
 
   hud: {
     timelineLabel: 'Denní doba',
-    timeline: { rano: 'ráno', odpoledne: 'odpoledne', vecer: 'večer', noc: 'noc' },
+    timeline: {
+      rano: 'ráno',
+      odpoledne: 'odpoledne',
+      vecer: 'večer',
+      noc: 'noc',
+    },
     menu: 'Menu',
     closeMenu: 'Zavřít menu',
     soundOn: 'Zvuk: zapnuto',
@@ -91,7 +70,6 @@ export const TEXTS = {
     done: 'Je nádherný. Nejhezčí, jaký jsme kdy měli.',
     polaroidPrompt: 'Tohle si musíš vyfotit!',
     polaroidCaption: 'Ráno · náš stromek',
-    // Aria labels from the ch1 design artifact (cde61c55-2d88-4133-9760-303850731c5c).
     box: 'Krabice s ozdobami',
     ornaments: {
       red: 'Červená baňka',
@@ -104,7 +82,6 @@ export const TEXTS = {
       bell: 'Zvoneček',
       star: 'Hvězda',
     },
-    /** Free slot button, 1-based, e.g. "Místo na stromku 3". */
     slot: (n: number) => `Místo na stromku ${n}`,
     tip: 'Špička stromku',
   },
@@ -126,12 +103,10 @@ export const TEXTS = {
     polaroidPrompt: 'Vyfoť si tu svíčku, než se setmí.',
     polaroidCaption: 'Odpoledne · světlo z Betléma',
     protectFlame: 'Chránit plamen',
-    // Aria labels from the ch2 design artifact (3c9637ef-33a6-4f1d-8330-c0b093ad038a).
     volunteerLantern: 'Lucerna dobrovolníka',
     nextStop: 'Další zastávka',
     goHome: 'Vejít domů',
     candle: 'Svíčka na příborníku',
-    /** The lives HUD, e.g. "Plamínky: 2 ze 3". */
     lives: (n: number) => `Plamínky: ${n} ze 3`,
   },
 
@@ -155,7 +130,6 @@ export const TEXTS = {
       fishScale: 'šupina',
       extraPlate: 'talíř pro hosta',
     },
-    // Aria labels from the ch3 design artifact (f9e63b9d-4876-4006-a1b0-5d956fc2f38f).
     items: {
       plates: 'Talíře',
       cutlery: 'Příbory',
@@ -168,8 +142,8 @@ export const TEXTS = {
       slipper: 'Bačkora s kočkou',
     },
     spot: 'Položit na stůl',
-    /** A checklist row, e.g. "talíře: hotovo" / "talíře: chybí". */
-    checklistRow: (label: string, done: boolean) => `${label}: ${done ? 'hotovo' : 'chybí'}`,
+    checklistRow: (label: string, done: boolean) =>
+      `${label}: ${done ? 'hotovo' : 'chybí'}`,
   },
 
   ch3b: {
@@ -192,13 +166,10 @@ export const TEXTS = {
     tearPaper: 'A teď roztrhni papír – přejeď po něm prstem.',
     envelope: 'A poslední je obálka. Ta je jen pro tebe.',
     polaroidCaption: 'Noc · Ježíšek tu byl',
-    // Aria labels and the gift-progress HUD from the ch4 design artifact
-    // (aa729df3-12ef-45ba-8df6-cdad3a71e7ba).
     gifts: ['Dárek 1', 'Dárek 2', 'Dárek 3 – obálka'],
     bow: 'Mašle',
     paper: 'Papír – roztrhnout',
     next: 'Pokračovat',
-    /** The gift-progress HUD, e.g. "Dárky: 1 ze 3 rozbaleno". */
     progress: (n: number) => `Dárky: ${n} ze 3 rozbaleno`,
   },
 
@@ -206,7 +177,6 @@ export const TEXTS = {
     title: 'Náš Štědrý den',
     skip: 'Klepnutím přeskočíš',
     next: 'Další fotka',
-    /** Progress label, e.g. "Fotka 2 ze 4". */
     progress: (n: number, total: number) => `Fotka ${n} ze ${total}`,
   },
 

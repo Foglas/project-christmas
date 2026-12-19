@@ -57,6 +57,9 @@
           "defaultConfiguration": "production"
         },
         "serve": {
+          "options": {
+            "allowedHosts": ["game.jakubfogl.com"]
+          },
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
