@@ -205,14 +205,55 @@
   --bow-target-h: 100px;
   --gift-veil: rgba(7, 11, 22, 0.55); // the scene dims behind the gift card
   --gift-card-inset: 28px;
-  --gift-card-top: 150px;
+  --gift-card-top: 136px;
   --gift-card-max: 380px;
-  --gift-card-gap: var(--space-3);
-  --gift-card-pad: 14px 14px 18px;
-  --fs-hand-card: 30px;
-  --lh-hand-card: 34px;
   --gift-next-size: 56px;
   --gift-next-icon: 24px;
+  --gift-next-focus-offset: 4px; // gold ring on the dimmed scene
+
+  // Gift vouchers (artifact ef7e42d9-e265-454f-849d-11bb27edbc06): gifts 1 and 2 drawn as
+  // paper vouchers with gold foil and a perforated stub.
+  --voucher-paper: var(--paper-letter);
+  --voucher-foil: #c9a14a;
+  --voucher-perf: #d9c9a6;
+  --voucher-film: var(--ink);
+  --voucher-film-frame: var(--dusk-violet);
+  --voucher-muted: var(--text-muted-on-light); // small print on paper
+  --voucher-stub-berry: var(--berry-red); // the cinema stub
+  --voucher-perf-on-berry: rgba(244, 246, 251, 0.55);
+  --voucher-print-on-berry: #ffe3b3;
+  --voucher-shadow: drop-shadow(0 10px 24px rgba(10, 14, 26, 0.5)); // follows the notches
+  --voucher-radius: var(--radius-md);
+  --voucher-notch: 11px; // perforation notches at both sides
+  --voucher-perf-width: 2px;
+  --voucher-foil-width: 1.5px;
+  --voucher-foil-inset: 8px 8px 6px;
+  --voucher-foil-radius: var(--radius-sm);
+  --voucher-pad-hugs: 16px 18px 18px;
+  --voucher-pad-cinema: 22px 22px 20px;
+  --voucher-stub-pad: 14px 22px 16px;
+  --voucher-gap: 10px;
+  --voucher-stub-gap: 14px;
+  --voucher-print-gap: 2px;
+  --voucher-arrow-gap: 18px; // voucher to the round arrow below it
+  --voucher-lift: 12px; // entrance travel (reduced motion: fade only)
+  --voucher-film-h: 52px;
+  --voucher-film-radius: 4px;
+  --voucher-stamp: 56px;
+  --voucher-rule: 28px; // gold rules either side of the cinema label
+  --voucher-clapper-w: 112px;
+  --voucher-clapper-h: 88px;
+  --voucher-barcode-h: 44px;
+  --voucher-barcode-opacity: 0.85;
+  --fs-voucher-num: 84px;
+  --lh-voucher-num: 70px;
+  --fs-voucher-title: 38px;
+  --fs-voucher-title-lg: 40px; // cinema
+  --lh-voucher-title: 40px;
+  --fw-voucher: 700;
+  --fs-voucher-print: 15px;
+  --lh-voucher-print: 20px;
+  --voucher-label-tracking: 0.12em;
 }
 
 // Time of day: set `data-time` on the game root. No attribute = vecer.

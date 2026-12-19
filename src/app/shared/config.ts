@@ -1,8 +1,8 @@
 /**
  * The link to her new photography website, revealed on the letter.
- * Placeholder until the real URL is known. This is the ONLY place it may appear.
+ * This is the ONLY place it may appear.
  */
-export const REWARD_URL = 'https://example.com/';
+export const REWARD_URL = 'https://web.jakubfogl.com/';
 
 /**
  * Walking skeleton: chapters are dev stubs (title, placeholder polaroid, "Dokončit").

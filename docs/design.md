@@ -12,6 +12,7 @@ Only rows with status `approved` may be implemented.
 | Chapter 2 · Odpoledne (Betlémské světlo walk)              | https://claude.ai/artifact/8UvpQND5ABpWqSnQ6t6pGq | 3c9637ef-33a6-4f1d-8330-c0b093ad038a | 1797265917-1cc7 | 2026-12-14 | approved | Ch2 route: chapel lantern, street waypoint, gust warning/hold/survived/life lost/relight, square + tram, Týn corner, front door, příborník candle, photo; desktop Space hold.                                                        |
 | Chapter 3 · Večer (3a table setting, 3b apple)             | https://claude.ai/artifact/XroTLVtZdYzENNNvGDACtn | f9e63b9d-4876-4006-a1b0-5d956fc2f38f | 1797548154-ec4c | 2026-12-17 | approved | Ch3 flow: title card, příborník with 9 items on two levels, held item + own spot glow, checklist HUD, special lines, wrong-item hop, 3-wrong glow, table done; apple swipe guide, miss, 5-miss, star, photo; desktop keyboard focus. |
 | Chapter 4 · Noc (gifts, envelope, album handoff)           | https://claude.ai/artifact/N3mAZkB6y8z76L7c8Xn4hw | aa729df3-12ef-45ba-8df6-cdad3a71e7ba | 1797585569-43f9 | 2026-12-18 | approved | Ch4 flow: title card, bell, auto flash + polaroid, tree with 3 gifts (next glows), gift progress HUD, bow glow, bow-first hint, swipe guide, tearing, gift card, envelope opening, album; desktop focus.                             |
+| Gift vouchers (ch4 gifts 1 & 2 as vouchers)                | https://claude.ai/artifact/WaGjVczN9UfGAm9urqWYxD | ef7e42d9-e265-454f-849d-11bb27edbc06 | 1797675235-bf20 | 2026-12-19 | approved | Gift cards 1 and 2 redrawn as paper vouchers with a perforated stub and gold foil: 10 000 objetí (film strip, stamp), cinema ticket (clapperboard, berry stub, barcode); Kuba lines; tokens; desktop with arrow focus.               |
 | App icon (desktop builds: Windows .exe, macOS .dmg)        | https://claude.ai/artifact/F5t1sEgrKspwTFLZL9pGJV | 720e5afa-d048-4011-9b13-0c5bae35cb4a | 1797615111-6cc3 | 2026-12-18 | approved | Polaroid with the tree under fairy lights on night blue; 1024 master, real sizes 256–16 (simplified ≤32), macOS dock and Windows taskbar/desktop in dark and light; ico/png export notes.                                            |
 
 ## Tokens
@@ -133,3 +134,18 @@ Avatar: a 48 px circle crop of the head on `--berry-red` with a 2.6-unit `--cand
 - Večer (3a): příborník widened in frame (about the screen width), items on two levels: 5 on the top (talíře, příbory, svíčka, skleničky, kachnička) and 4 on an open shelf (talíř pro hosta, šupina, ovladač, bačkora); tap targets 60×56.
 - Večer table: her place on the near side (camera), Kuba's on the far side, the extra plate at the left end, the candle in the middle; Kuba stands at the right end of the table.
 - Apple close-up (3b): the apple on a wooden board with the knife below it, the lit candle above; the camera fades from the table.
+
+### Gift vouchers (from the gift-voucher design)
+
+| Token                | Value                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `--voucher-paper`    | `#fbf6ea` (= `--paper` letter)                                                                                |
+| `--voucher-foil`     | `#c9a14a` (1.5 px frame, 8 px inset)                                                                          |
+| `--voucher-perf`     | `#d9c9a6` (2 px dashed perforation)                                                                           |
+| `--voucher-film`     | `#2b2320` (= `--ink`), frames `--dusk-violet`                                                                 |
+| `--fs-voucher-num`   | Caveat 84 / 70, 700, `--berry-red`                                                                            |
+| `--fs-voucher-title` | Caveat 38–40 / 40, 700                                                                                        |
+| Label                | Nunito 13 / 18, 800, `.12em`, uppercase                                                                       |
+| Small print          | Nunito 15 / 20 and 13 / 18, 700; `#5b514c` on paper, `#ffe3b3` on berry                                       |
+| Shape                | radius 12, perforation notches r 11 at both sides, stub padding 14/22/16, 18 px to the arrow, card top 136 px |
+| Motion               | fade + 12 px lift, `--t-ui`; reduced motion: fade only                                                        |

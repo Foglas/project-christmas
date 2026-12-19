@@ -18,31 +18,50 @@
  */
 export const JMENO = '{JMÉNO}';
 
+/**
+ * A gift under the tree, shown as a drawn voucher (no image file): a paper block with the
+ * artwork, the label and the title, and a perforated stub with two lines of small print.
+ */
 export interface Gift {
-  /** What it is, shown on the gift card under the image. One short sentence. */
-  readonly text: string;
+  /** Which voucher artwork is drawn: a film strip with hearts, or a clapperboard and reel. */
+  readonly kind: 'hugs' | 'cinema';
+  /** Small uppercase label on the voucher, e.g. "Poukaz № 0001". */
+  readonly label: string;
+  /** The full title in one string (what the voucher is). Must equal `titleLines` joined by a space. */
+  readonly title: string;
+  /**
+   * The title as drawn, in two lines. `hugs`: [big berry number, line under it];
+   * `cinema`: [ink line, berry line under it].
+   */
+  readonly titleLines: readonly [string, string];
+  /** The stub: [primary line (larger), secondary line (smaller)]. */
+  readonly smallPrint: readonly [string, string];
   /** Kuba's speech-bubble line after she unwraps it. One short sentence. */
   readonly npcLine: string;
-  /** Image path inside `public/`: WebP, at most 800 px on the longer side. */
-  readonly image: string;
-  /** Describes the image for screen readers, e.g. "Kožená brašna na foťák". */
+  /** Describes the drawn artwork for screen readers. */
   readonly imageAlt: string;
 }
 
 /** Gift 1 (chapter 4, first box under the tree). */
 export const DAREK_1: Gift = {
-  text: '{DÁREK_1}',
-  npcLine: '{DÁREK_1: věta pro Kubu}',
-  image: 'gifts/darek-1.webp',
-  imageAlt: '{DÁREK_1: popis obrázku}',
+  kind: 'hugs',
+  label: 'Poukaz № 0001',
+  title: '10\u00a0000 objetí zdarma',
+  titleLines: ['10\u00a0000', 'objetí zdarma'],
+  smallPrint: ['Platnost: navždy', 'Nevyčerpatelné · lze uplatnit opakovaně'],
+  npcLine: 'Uplatnit můžeš kdykoli, i hned teď.',
+  imageAlt: 'Filmový pás se srdíčky',
 };
 
 /** Gift 2 (chapter 4, second box under the tree). */
 export const DAREK_2: Gift = {
-  text: '{DÁREK_2}',
-  npcLine: '{DÁREK_2: věta pro Kubu}',
-  image: 'gifts/darek-2.webp',
-  imageAlt: '{DÁREK_2: popis obrázku}',
+  kind: 'cinema',
+  label: 'Vstupenka pro 2',
+  title: 'Poukázka do kina dle výběru',
+  titleLines: ['Poukázka do kina', 'dle výběru'],
+  smallPrint: ['Film, kino i čas dle tvého výběru', 'Platnost: kdykoli v roce 2027'],
+  npcLine: 'Film vybíráš ty, popcorn platím já.',
+  imageAlt: 'Filmová klapka a cívka',
 };
 
 /**
