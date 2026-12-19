@@ -276,22 +276,24 @@ export function ground(lit: Batch, options: GroundOptions): void {
       STREET.sidewalkHeight / 2,
       cz,
     );
-    // Snow banked along the curb and along the house fronts.
+    // Snow banked along the curb and along the house fronts: half-cylinder ridges.
+    // thetaStart -PI/2 keeps the z >= 0 half and rotating -PI/2 about X lays the axis
+    // along Z (the street) with that half on top, so the ridge follows the curb.
     lit.add(
-      new CylinderGeometry(0.24, 0.24, len, 6, 1, false, 0, Math.PI),
+      new CylinderGeometry(0.24, 0.24, len, 6, 1, false, -Math.PI / 2, Math.PI),
       P.snowWhite,
       inner,
       0.02,
       cz,
-      [Math.PI / 2, 0, side < 0 ? -Math.PI / 2 : Math.PI / 2],
+      [-Math.PI / 2, 0, 0],
     );
     lit.add(
-      new CylinderGeometry(0.4, 0.4, len, 6, 1, false, 0, Math.PI),
+      new CylinderGeometry(0.4, 0.4, len, 6, 1, false, -Math.PI / 2, Math.PI),
       P.snowWhite,
       outer,
       0.05,
       cz,
-      [Math.PI / 2, 0, side < 0 ? -Math.PI / 2 : Math.PI / 2],
+      [-Math.PI / 2, 0, 0],
     );
   }
 }
