@@ -48,15 +48,15 @@ She spends one Štědrý den, from morning to night, in a cozy Prague flat with 
 
 Fill them in `src/app/shared/personal-texts.ts` (except `REWARD_URL`, which stays in `config.ts`).
 
-| Key           | What                                                                                             |
-| ------------- | ------------------------------------------------------------------------------------------------ |
-| `{JMÉNO}`     | Her name or nickname, in the **vocative** (used in `Dobré ráno, {JMÉNO}!` and `Milá {JMÉNO},`)   |
-| `{NPC_JMÉNO}` | The author's name in the speech bubble: **`Kuba`** (settled, see `docs/3-npc.md`)                |
-| `{DÁREK_1}`   | Gift 1: what it is (text plus an image, WebP ≤ 800 px in `public/gifts/`) and a line for the NPC |
-| `{DÁREK_2}`   | Gift 2: same                                                                                     |
-| `{VZKAZ}`     | The personal letter text (any length, ideally 4–10 sentences)                                    |
-| `{PODPIS}`    | Signature under the letter                                                                       |
-| `REWARD_URL`  | The link to her website (`src/app/shared/config.ts`)                                             |
+| Key           | What                                                                                                  |
+| ------------- | ----------------------------------------------------------------------------------------------------- |
+| `{JMÉNO}`     | Her name or nickname, in the **vocative** (used in `Dobré ráno, {JMÉNO}!` and `Milá {JMÉNO},`)        |
+| `{NPC_JMÉNO}` | The author's name in the speech bubble: **`Kuba`** (settled, see `docs/3-npc.md`)                     |
+| `{DÁREK_1}`   | Gift 1: what it is (a drawn voucher: label, title, small print; no image file) and a line for the NPC |
+| `{DÁREK_2}`   | Gift 2: same                                                                                          |
+| `{VZKAZ}`     | The personal letter text (any length, ideally 4–10 sentences)                                         |
+| `{PODPIS}`    | Signature under the letter                                                                            |
+| `REWARD_URL`  | The link to her website (`src/app/shared/config.ts`)                                                  |
 
 ---
 
@@ -220,7 +220,7 @@ Fill them in `src/app/shared/personal-texts.ts` (except `REWARD_URL`, which stay
   4. She sees what is inside.
 - **Gift 1 and 2:**
   - the content is `{DÁREK_1}` and `{DÁREK_2}`;
-  - each is shown as a card with an image and text;
+  - each is shown as a voucher card with drawn artwork and text;
   - each gets its own NPC line.
 - **Gift 3 (the envelope):**
   - opening it starts the **album of the day**: the 4 polaroids flip past one by one, about 2.5 s each, or she can tap to skip;

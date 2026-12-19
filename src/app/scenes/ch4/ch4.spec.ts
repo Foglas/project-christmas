@@ -167,10 +167,9 @@ describe('Ch4', () => {
       expect(play).toHaveBeenCalledWith('paperTear');
       const card = host().querySelector('app-gift-card [role="dialog"]');
       expect(card?.getAttribute('aria-label')).toBe(t.gifts[0]);
-      expect(card?.textContent).toContain(GIFTS[0].text);
-      const img = card?.querySelector('img');
-      expect(img?.getAttribute('src')).toBe(GIFTS[0].image);
-      expect(img?.getAttribute('alt')).toBe(GIFTS[0].imageAlt);
+      expect(card?.querySelector('h2')?.textContent?.trim()).toBe(GIFTS[0].title);
+      const art = card?.querySelector('[role="img"]');
+      expect(art?.getAttribute('aria-label')).toBe(GIFTS[0].imageAlt);
       expect(text()).toContain(GIFTS[0].npcLine);
       // Saved as soon as it is revealed.
       expect(state().giftsOpened()).toBe(1);
@@ -186,7 +185,7 @@ describe('Ch4', () => {
       expect(focused()).toBe(t.gifts[1]);
 
       unwrap(t.gifts[1]);
-      expect(text()).toContain(GIFTS[1].text);
+      expect(host().querySelector('app-gift-card h2')?.textContent?.trim()).toBe(GIFTS[1].title);
       expect(text()).toContain(GIFTS[1].npcLine);
       press(t.next);
       advance(GLIDE_MS);
