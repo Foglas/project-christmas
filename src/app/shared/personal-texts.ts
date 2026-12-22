@@ -75,10 +75,6 @@ Chci ti říct, že jsi pro mě každý den obrovskou oporou a někdy ani nevím
 
 Jsi strašně skvělá holka a já mám obrovské štěstí, že tě mám právě já. Přeju ti ty nejkrásnější a nejpohodovější svátky plné odpočinku, pohádek a všeho, co ti udělá radost. Jsi moje zlato, které naprosto zbožňuju.
 
-Ať už přijdu s čímkoliv, i když si kolikrát sám říkám, že už je to fakt moc, ty vždycky přijdeš s odpovědí ve stylu: „Tak pojď, jen do toho!“ Ať je ten nápad sebevíc bláznivý. A víš co? Uvědomuju si, jak nádherné to vlastně je. Nedělat si pořád starosti s tím, co bude, ale jednoduše žít, zkoušet nové věci a užívat si všechno, co nám život přináší.
-
-Naučila jsi mě spoustu věcí a jednou z těch nejkrásnějších je, že vedle tebe můžu úplně vypnout, na nic si nehrát a být prostě sám sebou. A toho si vážím víc, než dokážu popsat.
-
 I když se občas dokážeme na bytě navzájem přivádět k šílenství, stejně se k sobě každý večer zase najdeme. A já v tobě cítím takovou jistotu, jakou jsem snad nikdy v ničem jiném neměl.
 
 Slibuju ti, že tu pro tebe budu každý den. Že budu každý den stát při tobě, podporovat tě a dělat všechno pro to, abychom byli šťastní. Protože jsme v tom spolu. **MY DVA. A já bych to tak nechtěl s nikým jiným.**
